@@ -1,0 +1,97 @@
+{
+  "version": "0.2.0",
+  "cases": [
+    {
+      "id": "weighted_availability",
+      "input": [
+        {
+          "scheduled": 480,
+          "down": 60
+        },
+        {
+          "scheduled": 240,
+          "down": 120
+        }
+      ],
+      "expected": {
+        "scheduled": 720,
+        "available": 540,
+        "ratio": "0.75"
+      }
+    },
+    {
+      "id": "target_as_of",
+      "input": [
+        {
+          "version": 1,
+          "tons": "100",
+          "approved_at": "2025-01-01T01:00:00Z"
+        },
+        {
+          "version": 2,
+          "tons": "120",
+          "approved_at": "2025-01-01T05:00:00Z"
+        }
+      ],
+      "expected": {
+        "early": "100",
+        "late": "120"
+      }
+    },
+    {
+      "id": "cost_reversal",
+      "input": [
+        {
+          "id": "P1",
+          "amount": "100.25",
+          "currency": "BRL"
+        },
+        {
+          "id": "P2",
+          "amount": "-25.25",
+          "currency": "BRL"
+        }
+      ],
+      "expected": {
+        "net": "75.00"
+      }
+    },
+    {
+      "id": "zero_denominator",
+      "input": {
+        "numerator": "0",
+        "denominator": "0"
+      },
+      "expected": null
+    },
+    {
+      "id": "downtime_overlap",
+      "input": {
+        "intervals": [
+          [
+            "2025-01-01T06:00:00Z",
+            "2025-01-01T09:00:00Z"
+          ],
+          [
+            "2025-01-01T07:00:00Z",
+            "2025-01-01T10:00:00Z"
+          ]
+        ],
+        "windows": [
+          [
+            "2025-01-01T00:00:00Z",
+            "2025-01-01T08:00:00Z"
+          ],
+          [
+            "2025-01-01T08:00:00Z",
+            "2025-01-01T16:00:00Z"
+          ]
+        ]
+      },
+      "expected": [
+        120,
+        120
+      ]
+    }
+  ]
+}
