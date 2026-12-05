@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-industrial}
+      POSTGRES_DB: ${POSTGRES_DB:-industrial_source}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set local POSTGRES_PASSWORD}
+    volumes:
+      - source_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  spark:
+    build: .
+    profiles: ["compute"]
+volumes:
+  source_db:

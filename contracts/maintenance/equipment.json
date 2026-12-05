@@ -1,0 +1,73 @@
+{
+  "id": "DC-01",
+  "version": "0.1.0",
+  "status": "draft",
+  "source": "S02 PostgreSQL",
+  "grain": "equipment business key per change",
+  "key": [
+    "equipment_id",
+    "updated_at"
+  ],
+  "fields": [
+    {
+      "name": "equipment_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "site_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "equipment_type",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "manufacturer",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "model",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "commissioning_date",
+      "type": "date",
+      "nullable": false
+    },
+    {
+      "name": "nominal_capacity",
+      "type": "decimal(18,3)",
+      "nullable": false
+    },
+    {
+      "name": "capacity_unit",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "criticality",
+      "type": "enum:LOW|MEDIUM|HIGH",
+      "nullable": false
+    },
+    {
+      "name": "status",
+      "type": "enum:ACTIVE|INACTIVE|RETIRED",
+      "nullable": false
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamp_utc",
+      "nullable": false
+    }
+  ],
+  "rules": [
+    "capacity > 0",
+    "SCD2 for site, criticality and status",
+    "source sequence and tie policy required before CDC"
+  ]
+}

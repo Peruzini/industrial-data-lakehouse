@@ -1,0 +1,62 @@
+{
+  "id": "DC-05",
+  "version": "0.1.0",
+  "status": "draft",
+  "source": "S02 PostgreSQL",
+  "grain": "maintenance order",
+  "key": [
+    "work_order_id"
+  ],
+  "fields": [
+    {
+      "name": "work_order_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "equipment_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "maintenance_type",
+      "type": "enum:PREVENTIVE|CORRECTIVE|PREDICTIVE",
+      "nullable": false
+    },
+    {
+      "name": "failure_event_id",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "opened_at",
+      "type": "timestamp_utc",
+      "nullable": false
+    },
+    {
+      "name": "started_at",
+      "type": "timestamp_utc",
+      "nullable": true
+    },
+    {
+      "name": "finished_at",
+      "type": "timestamp_utc",
+      "nullable": true
+    },
+    {
+      "name": "labor_hours",
+      "type": "decimal(18,3)",
+      "nullable": true
+    },
+    {
+      "name": "status",
+      "type": "enum:OPEN|IN_PROGRESS|CLOSED|CANCELLED",
+      "nullable": false
+    }
+  ],
+  "rules": [
+    "chronological timestamps when present",
+    "failure and downtime separate",
+    "labor hours are not elapsed repair duration"
+  ]
+}

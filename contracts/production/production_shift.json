@@ -1,0 +1,59 @@
+{
+  "id": "DC-02",
+  "version": "0.1.0",
+  "status": "draft",
+  "source": "S03 REST",
+  "grain": "site/process/shift",
+  "key": [
+    "site_id",
+    "process_id",
+    "shift_start"
+  ],
+  "fields": [
+    {
+      "name": "production_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "site_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "process_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "shift_start",
+      "type": "timestamp_utc",
+      "nullable": false
+    },
+    {
+      "name": "produced_tons",
+      "type": "decimal(18,3)",
+      "nullable": false
+    },
+    {
+      "name": "operating_minutes",
+      "type": "integer",
+      "nullable": false
+    },
+    {
+      "name": "measurement_basis",
+      "type": "enum:WET|DRY",
+      "nullable": false
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamp_utc",
+      "nullable": false
+    }
+  ],
+  "rules": [
+    "produced_tons >= 0",
+    "operating_minutes between 0 and 480",
+    "do not sum successive process stages"
+  ]
+}

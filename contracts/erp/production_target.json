@@ -1,0 +1,55 @@
+{
+  "id": "DC-03",
+  "version": "0.1.0",
+  "status": "draft",
+  "source": "S01 CSV",
+  "grain": "site/process/shift/plan version",
+  "key": [
+    "site_id",
+    "process_id",
+    "shift_start",
+    "plan_version"
+  ],
+  "fields": [
+    {
+      "name": "target_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "site_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "process_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "shift_start",
+      "type": "timestamp_utc",
+      "nullable": false
+    },
+    {
+      "name": "target_tons",
+      "type": "decimal(18,3)",
+      "nullable": false
+    },
+    {
+      "name": "plan_version",
+      "type": "integer",
+      "nullable": false
+    },
+    {
+      "name": "approved_at",
+      "type": "timestamp_utc",
+      "nullable": false
+    }
+  ],
+  "rules": [
+    "target_tons >= 0",
+    "preserve revisions",
+    "distinguish original from current approved target"
+  ]
+}
