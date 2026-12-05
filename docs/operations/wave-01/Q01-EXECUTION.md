@@ -1,0 +1,5 @@
+# Integrated execution protocol
+
+The hosted CI runs the full test inventory with real PostgreSQL and Spark/Delta. The Q01 integration test uses four representative source datasets: 30 cost postings, 60 work orders, 180 production records and 14,400 telemetry records plus one intentionally malformed raw line; additionally a simulated CDC batch with 4 records (one duplicate). Expected first ingestion: 14,675 incoming records, 14,674 distinct stored events, one replay. Re-extracting the same last committed telemetry batch must insert zero, retain 14,401 replays and keep both Delta version and cursor unchanged. A different payload for the same event identity must fail and preserve the cursor. Seven receipts expected. These figures are acceptance expectations until measured in logs and artifact.
+
+All 19 registry entities have deterministic generated fixtures and schema/key checks, but only four representative source datasets and CDC are sent through Bronze in this gate. Gold reference tests are not production pipeline evidence. No paid service, no cloud account, no main merge.

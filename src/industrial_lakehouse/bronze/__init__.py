@@ -1,0 +1,1 @@
+"""Bronze batch validation foundation."""

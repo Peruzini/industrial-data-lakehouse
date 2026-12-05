@@ -1,0 +1,3 @@
+# B1–B4 — initial candidate
+
+Initial dimensional bus, KPI catalog, six data product grains and independent reference arithmetic. No production Gold SQL or Power BI. Business rules remain candidates pending Q/source schema reconciliation. Asset transfer policy, temporal order status, cost allocation, budget, target measurement basis, exact product gate thresholds and complete external fixture manifest remain open. Independent tests under tests/business are authored but not selected by inherited workflow. Run python -m pytest tests/business -q (default pytest prepend import mode). No measured results claimed.
