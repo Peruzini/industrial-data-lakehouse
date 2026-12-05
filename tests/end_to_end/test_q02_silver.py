@@ -139,5 +139,11 @@ def test_q02_complete_silver(tmp_path):
         print("Q02_EVIDENCE=" + json.dumps(evidence, sort_keys=True))
         if os.environ.get("Q02_EVIDENCE"):
             Path(os.environ["Q02_EVIDENCE"]).write_text(json.dumps(evidence, indent=2) + "\n")
+        from q03_checks import verify_gold
+        gold = verify_gold(spark, tmp_path, REGISTRY, data, asset, start, end,
+                           silver, tmp_path / "receipts")
+        print("Q03_EVIDENCE=" + json.dumps(gold, sort_keys=True))
+        if os.environ.get("Q03_EVIDENCE"):
+            Path(os.environ["Q03_EVIDENCE"]).write_text(json.dumps(gold, indent=2) + "\n")
     finally:
         spark.stop()

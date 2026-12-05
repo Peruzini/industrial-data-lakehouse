@@ -12,7 +12,7 @@ concurrency:
 jobs:
   integrated:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:16
@@ -48,21 +48,24 @@ jobs:
           echo "LAKEHOUSE_DELTA_JARS=$jars" >> "$GITHUB_ENV"
           echo "Q01_EVIDENCE=$RUNNER_TEMP/q01-evidence.json" >> "$GITHUB_ENV"
           echo "Q02_EVIDENCE=$RUNNER_TEMP/q02-evidence.json" >> "$GITHUB_ENV"
-      - name: All suites and real Bronze-to-Silver pipeline
-        run: python -m pytest -q -s --junitxml="$RUNNER_TEMP/q02-tests.xml"
+          echo "Q03_EVIDENCE=$RUNNER_TEMP/q03-evidence.json" >> "$GITHUB_ENV"
+      - name: All suites and real Sources-to-Gold pipeline
+        run: python -m pytest -q -s --junitxml="$RUNNER_TEMP/q03-tests.xml"
       - name: Publish measured reconciliation
         if: always()
         run: |
           if test -f "$Q01_EVIDENCE"; then cat "$Q01_EVIDENCE"; fi
           if test -f "$Q02_EVIDENCE"; then cat "$Q02_EVIDENCE"; fi
+          if test -f "$Q03_EVIDENCE"; then cat "$Q03_EVIDENCE"; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q02-validation-evidence
+          name: q03-validation-evidence
           path: |
             ${{ runner.temp }}/q01-evidence.json
             ${{ runner.temp }}/q02-evidence.json
-            ${{ runner.temp }}/q02-tests.xml
+            ${{ runner.temp }}/q03-evidence.json
+            ${{ runner.temp }}/q03-tests.xml
   compose:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

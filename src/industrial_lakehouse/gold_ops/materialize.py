@@ -42,7 +42,7 @@ def verify_grain(frame, keys):
 
 
 def materialize_gold(spark, root, frames, silver_manifest, digest, run_id, cutoff,
-                     reconcile):
+                     reconcile, *, dimensional_versions=None):
     """All six products, verified readback and independent reconciliation callback.
 
     Only advances publication after all checks; partial physical writes may
@@ -76,6 +76,10 @@ def materialize_gold(spark, root, frames, silver_manifest, digest, run_id, cutof
         versions[name] = dict(result, gate="PASS", evidence=evidence)
     manifest = dict(gate="PASS", run_id=run_id, silver_manifest_hash=digest,
                     input_bronze_version=bronze_version, cutoff=cutoff, products=versions)
+    if dimensional_versions is not None:
+        if len(dimensional_versions) != 19:
+            raise ValueError("incomplete dimensional publication")
+        manifest["dimensional_tables"] = dimensional_versions
     if prior and prior["silver_manifest_hash"] == digest and prior["cutoff"] == cutoff:
         manifest["run_id"] = prior["run_id"]
         if prior != manifest:
