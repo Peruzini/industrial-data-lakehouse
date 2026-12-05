@@ -1,0 +1,32 @@
+name: Wave 01 O focused tests
+on:
+  push:
+    branches: ['feature/data-02b-o-runtime']
+    paths: ['src/industrial_lakehouse/operations/**', 'src/industrial_lakehouse/observability/**', 'tests/operations/**', '.github/workflows/w01-o.yml']
+permissions:
+  contents: read
+jobs:
+  operations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5
+      - run: python -m pytest tests/operations -q
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      POSTGRES_PASSWORD: ci-ephemeral-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up -d --wait postgres
+      - run: docker compose exec -T postgres psql -U industrial -d industrial_source -c 'SELECT 1;'
+      - run: docker compose build spark
+      - run: docker compose run --rm spark
+      - if: always()
+        run: docker compose down -v
