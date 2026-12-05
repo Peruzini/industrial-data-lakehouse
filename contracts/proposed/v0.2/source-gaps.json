@@ -1,0 +1,110 @@
+{
+  "status": "proposal_not_active",
+  "version": "0.2.0",
+  "new_contracts": [
+    {
+      "entity": "failure_event",
+      "source": "S02",
+      "grain": "one failure occurrence",
+      "key": [
+        "failure_event_id"
+      ],
+      "fields": [
+        "failure_event_id",
+        "equipment_id",
+        "failure_type_id",
+        "occurred_at",
+        "restored_at",
+        "eligible_for_mtbf",
+        "source_sequence"
+      ]
+    },
+    {
+      "entity": "downtime_event",
+      "source": "S02",
+      "grain": "one downtime interval",
+      "key": [
+        "downtime_event_id"
+      ],
+      "fields": [
+        "downtime_event_id",
+        "equipment_id",
+        "start_at",
+        "end_at",
+        "reason",
+        "source_sequence"
+      ]
+    },
+    {
+      "entity": "operating_budget",
+      "source": "S01",
+      "grain": "site/cost_center/month/version",
+      "key": [
+        "site_id",
+        "cost_center_id",
+        "month",
+        "plan_version"
+      ],
+      "fields": [
+        "site_id",
+        "cost_center_id",
+        "month",
+        "plan_version",
+        "approved_at",
+        "amount",
+        "currency"
+      ]
+    }
+  ],
+  "amendments": [
+    {
+      "contract": "DC-01",
+      "add": [
+        "source_sequence"
+      ],
+      "reason": "same timestamp ordering and logical deletes"
+    },
+    {
+      "contract": "DC-03",
+      "add": [
+        "measurement_basis"
+      ],
+      "reason": "compare compatible tonnage"
+    },
+    {
+      "contract": "DC-05",
+      "add": [
+        "estimated_labor_hours",
+        "active_repair_minutes",
+        "source_sequence"
+      ],
+      "reason": "backlog and MTTR distinct from labor hours"
+    },
+    {
+      "contract": "DC-07",
+      "add": [
+        "reversal_of_transaction_id",
+        "source_sequence"
+      ],
+      "reason": "signed ledger traceability"
+    }
+  ],
+  "reference_entities": [
+    "site",
+    "area",
+    "equipment_type",
+    "component",
+    "cost_center",
+    "shift",
+    "process",
+    "failure_type",
+    "maintenance_type"
+  ],
+  "pending": [
+    "types and nullability",
+    "foreign keys",
+    "source-specific ordered sequences",
+    "snapshot and change modes",
+    "D/Q registry approval"
+  ]
+}

@@ -1,0 +1,7 @@
+# D handoff candidate — Wave 01
+
+Four bounded source adapters (CSV, PostgreSQL, local REST, JSONL) and immutable C2 snapshot exchange. Deterministic dev generators and a simulated out-of-order CDC/tombstone batch. Proposed typed registry: twelve supplementary entities, four amendments; existing seven active drafts unchanged until Q approves and updates contract inventory tests. Explicit anomaly manifest distinguishes implemented cases from later Silver cases.
+
+Expected dev counts: 20 assets, 14,400 telemetry, 1,800 equipment shifts, 180 production and targets each, 1,800 downtime intervals, 60 preventive orders, 30 cost postings. Focused CI includes actual PostgreSQL service via psycopg[binary]==3.2.9 and local HTTP test; Q must connect actual four batches and change fixture to E/O and reconcile accepted/replayed counts. No generated large files.
+
+Remaining Gate B limitations: proposed registry not frozen; not every reference/failure/budget entity has a full generator, source-specific retry/auth and typed row validation incomplete, telemetry and production illustrative rather than fully physically reconciled. Source CSV canonical representation requires original source provenance; no real SAP/IoT/WAL connector. Manifest written last; single writer. Q must record any remaining scope as partial, not claim complete source certification. Focused workflow exact new SHA required; no main merge.
