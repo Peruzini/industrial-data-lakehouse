@@ -1,0 +1,3 @@
+# W02 E — initial candidate
+
+Pure Python single-asset SCD2 reference rebuild: deterministic chronological order, same-time numeric sequence, partial updates, delete closure, complete reinsertion, exact duplicate handling, identity conflicts and late events. Event audit and stable version identity; no zero-duration versions. Reference tests only, no Spark or Delta execution. Source ordering assumes synthetic log; duplicate sequences across different effective timestamps are not yet rejected. Next: map actual Bronze snapshots/patches, validate field values via B, Spark transformations and Delta persistence of history/events, incremental impacted-asset recompute and durable readback; Q tests replay and as-of joins. No production CDC claim.
