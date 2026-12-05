@@ -1,0 +1,3 @@
+# O — first Gold operations increment
+
+Pinned Silver publication version reader, manifest digest, initial complete six-product publication guard and separate Bronze attempt/Silver summary health rows. Actual Delta test checks historical read against a changed latest version. Tests do not yet prove real Gold output persistence or independent verification; caller trust boundary must be connected by Q. Next: explicit product-specific failure/coverage gates, full stage schemas, input cutoff and freshness, verified versioned Gold Delta writes, reconciliation, stale publication protection and evidence. No cross-stage summation or multi-table ACID.
