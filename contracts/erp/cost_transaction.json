@@ -1,0 +1,62 @@
+{
+  "id": "DC-07",
+  "version": "0.1.0",
+  "status": "draft",
+  "source": "S01 CSV",
+  "grain": "financial posting line",
+  "key": [
+    "transaction_id"
+  ],
+  "fields": [
+    {
+      "name": "transaction_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "posting_date",
+      "type": "date",
+      "nullable": false
+    },
+    {
+      "name": "site_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "cost_center_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "equipment_id",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "cost_category",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "amount",
+      "type": "decimal(18,2)",
+      "nullable": false
+    },
+    {
+      "name": "currency",
+      "type": "enum:BRL",
+      "nullable": false
+    },
+    {
+      "name": "transaction_type",
+      "type": "enum:POSTING|REVERSAL",
+      "nullable": false
+    }
+  ],
+  "rules": [
+    "signed net postings",
+    "reversal compensates original",
+    "currency BRL in MVP"
+  ]
+}

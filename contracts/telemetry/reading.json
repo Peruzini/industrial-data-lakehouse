@@ -1,0 +1,64 @@
+{
+  "id": "DC-06",
+  "version": "0.1.0",
+  "status": "draft",
+  "source": "S04 JSONL",
+  "grain": "asset/measurement instant",
+  "key": [
+    "equipment_id",
+    "event_timestamp"
+  ],
+  "fields": [
+    {
+      "name": "event_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "equipment_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "event_timestamp",
+      "type": "timestamp_utc",
+      "nullable": false
+    },
+    {
+      "name": "temperature_c",
+      "type": "double",
+      "nullable": true
+    },
+    {
+      "name": "vibration_mm_s",
+      "type": "double",
+      "nullable": true
+    },
+    {
+      "name": "pressure_bar",
+      "type": "double",
+      "nullable": true
+    },
+    {
+      "name": "engine_rpm",
+      "type": "double",
+      "nullable": true
+    },
+    {
+      "name": "operating_state",
+      "type": "enum:RUNNING|IDLE|STOPPED|UNKNOWN",
+      "nullable": false
+    },
+    {
+      "name": "schema_version",
+      "type": "string",
+      "nullable": false
+    }
+  ],
+  "rules": [
+    "event_id unique",
+    "non-applicable sensors null",
+    "ranges contextual by equipment",
+    "late arrival and dedupe policy"
+  ]
+}

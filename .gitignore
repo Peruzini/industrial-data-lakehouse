@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local industrial data and environment
+.env
+.env.*
+!.env.example
+data/generated/
+data/lakehouse/
+artifacts/
+spark-warehouse/
+metastore_db/
+derby.log

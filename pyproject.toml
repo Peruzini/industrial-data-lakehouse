@@ -1,0 +1,14 @@
+[project]
+name = "industrial-data-lakehouse"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+description = "Synthetic industrial lakehouse portfolio"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["integration: local Spark and Delta JVM integration"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100

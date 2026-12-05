@@ -1,0 +1,53 @@
+{
+  "id": "DC-04",
+  "version": "0.1.0",
+  "status": "draft",
+  "source": "S03 REST",
+  "grain": "equipment/shift",
+  "key": [
+    "equipment_id",
+    "shift_start"
+  ],
+  "fields": [
+    {
+      "name": "equipment_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "shift_start",
+      "type": "timestamp_utc",
+      "nullable": false
+    },
+    {
+      "name": "scheduled_minutes",
+      "type": "integer",
+      "nullable": false
+    },
+    {
+      "name": "operating_minutes",
+      "type": "integer",
+      "nullable": false
+    },
+    {
+      "name": "idle_minutes",
+      "type": "integer",
+      "nullable": false
+    },
+    {
+      "name": "fuel_liters",
+      "type": "decimal(18,3)",
+      "nullable": true
+    },
+    {
+      "name": "energy_kwh",
+      "type": "decimal(18,3)",
+      "nullable": true
+    }
+  ],
+  "rules": [
+    "0 <= operating + idle <= scheduled <= 480",
+    "non-applicable fuel or energy is null",
+    "reconcile with consolidated downtime"
+  ]
+}
