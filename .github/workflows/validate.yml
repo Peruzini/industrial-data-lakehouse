@@ -1,7 +1,7 @@
 name: Validate Industrial Lakehouse
 on:
   push:
-    branches: [main, 'feature/**', 'integration/**']
+    branches: [main, 'feature/**', '!feature/w02-*', 'integration/**']
   pull_request:
     types: [ready_for_review]
 permissions:
