@@ -1,0 +1,31 @@
+name: Wave 01 D focused tests
+on:
+  push:
+    branches: ['feature/data-02b-d-sources']
+    paths: ['src/industrial_lakehouse/simulation/**', 'src/industrial_lakehouse/ingestion/**', 'tests/sources/**', '.github/workflows/w01-d.yml']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: ephemeral-demo
+          POSTGRES_DB: demo
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U demo -d demo"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      TEST_POSTGRES_DSN: postgresql://demo:ephemeral-demo@127.0.0.1:5432/demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 "psycopg[binary]==3.2.9"
+      - run: python -m pytest tests/sources -q
