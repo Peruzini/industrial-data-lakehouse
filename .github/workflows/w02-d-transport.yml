@@ -1,0 +1,40 @@
+name: Wave 02 D full transport and Bronze
+on:
+  push:
+    branches: ['feature/w02-d-coverage']
+    paths: ['src/industrial_lakehouse/ingestion/**', 'src/industrial_lakehouse/simulation/**', 'tests/integration/test_w02_d_full_transport.py', '.github/workflows/w02-d-transport.yml']
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: ephemeral-demo
+          POSTGRES_DB: demo
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U demo -d demo"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      SPARK_LOCAL_IP: '127.0.0.1'
+      PYSPARK_PYTHON: python
+      TEST_POSTGRES_DSN: postgresql://demo:ephemeral-demo@127.0.0.1:5432/demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: |
+          jars=$(bash scripts/ops/fetch_delta_jars.sh "$RUNNER_TEMP/delta-jars")
+          echo "LAKEHOUSE_DELTA_JARS=$jars" >> "$GITHUB_ENV"
+      - run: python -m pytest tests/integration/test_w02_d_full_transport.py -q -s
