@@ -89,3 +89,50 @@ def resolve(spark, path, key, *, reprocess_run_id, corrected_event_identity,
 def metrics(spark, path):
     return [r.asDict() for r in spark.read.format("delta").load(str(path))
             .groupBy("entity", "rule_id", "status").count().collect()]
+
+
+def record_many(spark, path, events):
+    """Bounded bulk insert and readback, preserving existing resolution state."""
+    path = str(path)
+    required = FIELDS[1:10]
+    desired = {}
+    for event in events:
+        if any(not isinstance(event.get(k), str) or not event[k] for k in required):
+            raise ValueError("missing quarantine provenance")
+        _utc(event["observed_at"])
+        key = quarantine_key(event["event_identity"], event["rule_id"], event["rule_version"])
+        row = {k: event[k] for k in required}
+        row.update(quarantine_id=key, status="OPEN", resolution=None)
+        if key in desired and desired[key] != row:
+            raise ValueError("conflicting rejection in batch")
+        desired[key] = row
+    if not desired:
+        return None
+    exists = DeltaTable.isDeltaTable(spark, path)
+    ids = spark.createDataFrame([(k,) for k in desired], "quarantine_id string")
+
+    def matching():
+        rows = (spark.read.format("delta").load(path)
+                .join(ids, "quarantine_id", "inner").collect())
+        result = {r.quarantine_id: r.asDict() for r in rows}
+        if len(result) != len(rows):
+            raise ValueError("duplicate quarantine identity")
+        return result
+
+    prior = matching() if exists else {}
+    for key, old in prior.items():
+        if any(old[k] != desired[key][k] for k in required if k != "observed_at"):
+            raise ValueError("conflicting quarantine provenance")
+    new = [row for key, row in desired.items() if key not in prior]
+    if new:
+        frame = spark.createDataFrame([tuple(row[k] for k in FIELDS) for row in new], SCHEMA)
+        if not exists:
+            frame.write.format("delta").mode("errorifexists").save(path)
+        else:
+            (DeltaTable.forPath(spark, path).alias("t")
+             .merge(frame.alias("s"), "t.quarantine_id = s.quarantine_id")
+             .whenNotMatchedInsertAll().execute())
+    expected = dict(desired, **prior)
+    if matching() != expected:
+        raise ValueError("bulk quarantine readback mismatch")
+    return _version(spark, path)

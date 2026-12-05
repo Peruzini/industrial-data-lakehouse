@@ -6,7 +6,8 @@ import re
 from delta.tables import DeltaTable
 from pyspark.sql import types as T
 
-META = ("event_identity", "_record_hash", "_source_system", "_batch_id", "_source_uri")
+META = ("event_identity", "_record_hash", "_source_system", "_batch_id", "_source_uri",
+        "_ingested_at", "_schema_version", "_pipeline_run_id", "_source_sequence", "_operation")
 
 
 def spark_type(kind):
@@ -37,7 +38,7 @@ def typed_frame(spark, spec, entries):
     fields = spec["fields"]
     schema = T.StructType(
         [T.StructField(f["name"], spark_type(f["type"]), f["nullable"]) for f in fields]
-        + [T.StructField(k, T.StringType(), False) for k in META]
+        + [T.StructField(k, T.StringType(), k == "_source_sequence") for k in META]
     )
     rows = [tuple(native(payload[f["name"]], f["type"]) for f in fields)
             + tuple(meta[k] for k in META) for meta, payload in entries]

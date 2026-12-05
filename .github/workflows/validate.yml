@@ -12,7 +12,7 @@ concurrency:
 jobs:
   integrated:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
     services:
       postgres:
         image: postgres:16
@@ -27,6 +27,7 @@ jobs:
     env:
       SPARK_LOCAL_IP: '127.0.0.1'
       PYSPARK_PYTHON: python
+      PYTHONPATH: ${{ github.workspace }}/src
       TEST_POSTGRES_DSN: postgresql://demo:ephemeral-demo@127.0.0.1:5432/demo
     steps:
       - uses: actions/checkout@v4
@@ -46,18 +47,21 @@ jobs:
           jars=$(bash scripts/ops/fetch_delta_jars.sh "$RUNNER_TEMP/delta-jars")
           echo "LAKEHOUSE_DELTA_JARS=$jars" >> "$GITHUB_ENV"
           echo "Q01_EVIDENCE=$RUNNER_TEMP/q01-evidence.json" >> "$GITHUB_ENV"
-      - name: All suites and real end-to-end dev pipeline
-        run: python -m pytest -q -s --junitxml="$RUNNER_TEMP/q01-tests.xml"
+          echo "Q02_EVIDENCE=$RUNNER_TEMP/q02-evidence.json" >> "$GITHUB_ENV"
+      - name: All suites and real Bronze-to-Silver pipeline
+        run: python -m pytest -q -s --junitxml="$RUNNER_TEMP/q02-tests.xml"
       - name: Publish measured reconciliation
         if: always()
         run: |
           if test -f "$Q01_EVIDENCE"; then cat "$Q01_EVIDENCE"; fi
+          if test -f "$Q02_EVIDENCE"; then cat "$Q02_EVIDENCE"; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q01-validation-evidence
+          name: q02-validation-evidence
           path: |
             ${{ runner.temp }}/q01-evidence.json
+            ${{ runner.temp }}/q02-evidence.json
             ${{ runner.temp }}/q01-tests.xml
   compose:
     runs-on: ubuntu-24.04

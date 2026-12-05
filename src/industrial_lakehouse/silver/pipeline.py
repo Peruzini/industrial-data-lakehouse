@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from industrial_lakehouse.silver_history.delta_history import EVENT_SCHEMA, TRACKED, reconcile
-from industrial_lakehouse.silver_ops.delta_quarantine import record
+from industrial_lakehouse.silver_ops.delta_quarantine import record_many
 from industrial_lakehouse.silver_ops.publication import publish
 from industrial_lakehouse.silver_quality.catalog_gate import classify_catalog
 from industrial_lakehouse.silver_quality.rules import type_valid
@@ -80,6 +80,8 @@ def run_silver(spark, bronze_path: Path, bronze_version: int, registry_path: Pat
             entries[meta["entity"]].append((meta, json.loads(meta["raw_text"])))
     accepted, static = _classify_reference(entries, specs)
     reasons.update(static)
+    if not accepted.get("site") or not accepted.get("equipment"):
+        raise ValueError("critical reference coverage missing")
     events = _events(accepted, changes, specs)
     # Stable event fingerprint per affected asset, keyed to last published input.
     import hashlib
@@ -114,17 +116,17 @@ def run_silver(spark, bronze_path: Path, bronze_version: int, registry_path: Pat
     reasons.update(dependent)
     # Quarantine is durable before publication. One record per event/rule.
     qpath = root / "quarantine"
-    qversion = None
+    quarantine_rows = []
     for identity, codes in sorted(reasons.items()):
         meta = metas[identity]
         for code in codes:
-            result = record(spark, qpath, dict(
+            quarantine_rows.append(dict(
                 event_identity=identity, rule_id=code, rule_version=RULE_VERSION,
                 source=meta["_source_system"], entity=meta["entity"],
                 batch_id=meta["_batch_id"], record_hash=meta["_record_hash"],
                 bronze_locator=f"bronze/raw:{meta['_batch_id']}:{identity}",
                 observed_at=observed_at))
-            qversion = result["version"]
+    qversion = record_many(spark, qpath, quarantine_rows)
     # No new reason on a later run: preserve the prior quarantine version.
     tables = {"equipment_history": history_version}
     if qversion is not None:
