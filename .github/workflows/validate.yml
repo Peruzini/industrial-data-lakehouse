@@ -1,7 +1,7 @@
 name: Validate Industrial Lakehouse
 on:
   push:
-    branches: [main, 'feature/**', '!feature/w02-*', 'integration/**']
+    branches: [main, 'feature/**', '!feature/w02-*', '!feature/w03-*', 'integration/**']
   pull_request:
     types: [ready_for_review]
 permissions:
@@ -62,7 +62,7 @@ jobs:
           path: |
             ${{ runner.temp }}/q01-evidence.json
             ${{ runner.temp }}/q02-evidence.json
-            ${{ runner.temp }}/q01-tests.xml
+            ${{ runner.temp }}/q02-tests.xml
   compose:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
