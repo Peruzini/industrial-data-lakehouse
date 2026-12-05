@@ -1,0 +1,7 @@
+# O1–O3 initial candidate
+
+C3 local receipt writer, single-writer cursor state with atomic replacement and explicit readback proof provided by caller, bounded retry policy. No multi-table transaction, multi-process locking or power-loss guarantee. A receipt cannot be overwritten with different content. Cursor commit requires a persisted successful receipt, no rejected/conflicting records, expected previous cursor and verified durable write; this stricter initial policy is proposed for Q approval. No actual E readback connection yet.
+
+Local runtime prerequisites: Docker Compose v2, Java 17 in container, Python 3.11, network for Maven/PyPI. Copy .env.example locally; never commit actual .env. Validate: docker compose config --quiet; docker compose up -d --wait postgres; docker compose build spark; docker compose run --rm spark; docker compose down. The Spark image build/run is not covered by the inherited CI. No command executed in this front yet.
+
+Q CI proposal: extend test selection to tests/sources tests/bronze tests/operations tests/business with explicit integration markers; add actual docker compose build spark and run; add PostgreSQL fixture and source -> Bronze -> receipt/cursor test. Keep a single final integrated gate and no routine workflow dispatch. All new tests are authored but inherited workflow does not select these suites. Airflow implementation deferred. Structured logs, retry instrumentation and broader interruption/recovery validation pending.
