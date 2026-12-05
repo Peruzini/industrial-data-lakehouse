@@ -12,6 +12,7 @@ jobs:
     env:
       SPARK_LOCAL_IP: '127.0.0.1'
       PYSPARK_PYTHON: python
+      PYTHONPATH: ${{ github.workspace }}/src
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
