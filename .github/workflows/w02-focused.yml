@@ -1,0 +1,33 @@
+name: Wave 02 focused checks
+on:
+  push:
+    branches: ['feature/w02-*']
+permissions:
+  contents: read
+concurrency:
+  group: w02-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 ruff==0.11.13
+      - run: ruff check src tests
+      - run: python -m compileall -q src tests
+      - name: Run owned suites
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          case "$BRANCH" in
+            feature/w02-d-coverage) suite=tests/w02_d ;;
+            feature/w02-e-history) suite=tests/w02_e ;;
+            feature/w02-o-quarantine) suite=tests/w02_o ;;
+            feature/w02-b-quality) suite=tests/w02_b ;;
+            *) exit 2 ;;
+          esac
+          python -m pytest "$suite" -q
