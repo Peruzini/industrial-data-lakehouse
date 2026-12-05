@@ -27,6 +27,7 @@ jobs:
     env:
       SPARK_LOCAL_IP: '127.0.0.1'
       PYSPARK_PYTHON: python
+      PYSPARK_SUBMIT_ARGS: '--driver-memory 2g pyspark-shell'
       PYTHONPATH: ${{ github.workspace }}/src
       TEST_POSTGRES_DSN: postgresql://demo:ephemeral-demo@127.0.0.1:5432/demo
     steps:
@@ -50,7 +51,7 @@ jobs:
           echo "Q02_EVIDENCE=$RUNNER_TEMP/q02-evidence.json" >> "$GITHUB_ENV"
           echo "Q03_EVIDENCE=$RUNNER_TEMP/q03-evidence.json" >> "$GITHUB_ENV"
       - name: All suites and real Sources-to-Gold pipeline
-        run: python -m pytest -q -s --junitxml="$RUNNER_TEMP/q03-tests.xml"
+        run: bash scripts/ops/run_isolated_tests.sh "$RUNNER_TEMP/q03-junit"
       - name: Publish measured reconciliation
         if: always()
         run: |
@@ -65,7 +66,7 @@ jobs:
             ${{ runner.temp }}/q01-evidence.json
             ${{ runner.temp }}/q02-evidence.json
             ${{ runner.temp }}/q03-evidence.json
-            ${{ runner.temp }}/q03-tests.xml
+            ${{ runner.temp }}/q03-junit/
   compose:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
