@@ -38,8 +38,8 @@ def expected_marts(data, asset, start, end):
     for row in shifts:
         a = datetime.fromisoformat(row["shift_start"])
         b = a + timedelta(hours=8)
-        intervals = sorted((max(a, l), min(b, r)) for l, r in by_asset[row["equipment_id"]]
-                           if l < b and r > a)
+        intervals = sorted((max(a, l), min(b, r)) for interval_start, interval_end in by_asset[row["equipment_id"]]
+                           if interval_start < b and interval_end > a)
         merged = []
         for left, right in intervals:
             if merged and left <= merged[-1][1]:
