@@ -28,7 +28,6 @@ jobs:
       SPARK_LOCAL_IP: '127.0.0.1'
       PYSPARK_PYTHON: python
       TEST_POSTGRES_DSN: postgresql://demo:ephemeral-demo@127.0.0.1:5432/demo
-      Q01_EVIDENCE: ${{ runner.temp }}/q01-evidence.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,6 +45,7 @@ jobs:
         run: |
           jars=$(bash scripts/ops/fetch_delta_jars.sh "$RUNNER_TEMP/delta-jars")
           echo "LAKEHOUSE_DELTA_JARS=$jars" >> "$GITHUB_ENV"
+          echo "Q01_EVIDENCE=$RUNNER_TEMP/q01-evidence.json" >> "$GITHUB_ENV"
       - name: All suites and real end-to-end dev pipeline
         run: python -m pytest -q -s --junitxml="$RUNNER_TEMP/q01-tests.xml"
       - name: Publish measured reconciliation
