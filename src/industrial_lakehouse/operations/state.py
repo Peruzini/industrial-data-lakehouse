@@ -95,7 +95,14 @@ def advance_cursor(path: Path, receipt_path: Path, *, durable_verified: bool) ->
         if current["cursor"] != result["cursor_after"]:
             raise StateError("inconsistent replay state")
         return False
+    if (
+        current.get("last_batch_id") == result["batch_id"]
+        and current["cursor"] == result["cursor_after"]
+        and result["inserted_count"] == 0
+    ):
+        return False
     if current["cursor"] != result["cursor_before"]:
         raise StateError("stale cursor")
-    atomic_json(path, {"cursor": result["cursor_after"], "last_run_id": result["run_id"]})
+    atomic_json(path, {"cursor": result["cursor_after"], "last_run_id": result["run_id"],
+                       "last_batch_id": result["batch_id"]})
     return True

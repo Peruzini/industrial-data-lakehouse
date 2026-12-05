@@ -3,7 +3,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from delta.tables import DeltaTable
-from pyspark.sql.functions import col
 
 from industrial_lakehouse.bronze.envelope import BatchError, load_batch
 
@@ -34,11 +33,12 @@ def ingest(spark, manifest_path: Path, table_path: Path, run_id: str, logical_pa
     unique = {}
     for row in rows:
         unique.setdefault(row["event_identity"], row)
+    identities = spark.createDataFrame([(key,) for key in unique], 'event_identity string')
     known = {}
     if existing and unique:
         matches = (
             spark.read.format("delta").load(path)
-            .where(col("event_identity").isin(list(unique)))
+            .join(identities, "event_identity", "inner")
             .select("event_identity", "_record_hash").collect()
         )
         for entry in matches:
@@ -82,7 +82,7 @@ def ingest(spark, manifest_path: Path, table_path: Path, run_id: str, logical_pa
     if unique:
         verified = (
             spark.read.format("delta").option("versionAsOf", version).load(path)
-            .where(col("event_identity").isin(list(unique)))
+            .join(identities, "event_identity", "inner")
             .select("event_identity", "_record_hash").collect()
         )
         if len(verified) != len(unique) or {

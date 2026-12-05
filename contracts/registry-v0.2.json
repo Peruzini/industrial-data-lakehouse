@@ -1,0 +1,888 @@
+{
+  "version": "0.2.0",
+  "status": "reconciled_wave01_candidate",
+  "contracts": [
+    {
+      "id": "DC-01",
+      "version": "0.2.0",
+      "status": "reconciled_candidate",
+      "source": "S02",
+      "grain": "equipment change / source sequence",
+      "key": [
+        "equipment_id",
+        "updated_at",
+        "source_sequence"
+      ],
+      "fields": [
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "equipment_type",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "manufacturer",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "commissioning_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "nominal_capacity",
+          "type": "decimal(18,3)",
+          "nullable": false
+        },
+        {
+          "name": "capacity_unit",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "criticality",
+          "type": "enum:LOW|MEDIUM|HIGH",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "enum:ACTIVE|INACTIVE|RETIRED",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "source_sequence",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "rules": [
+        "capacity > 0",
+        "SCD2 for site, criticality and status",
+        "source sequence and tie policy required before CDC"
+      ],
+      "entity": "equipment"
+    },
+    {
+      "id": "DC-02",
+      "version": "0.2.0",
+      "status": "reconciled_candidate",
+      "source": "S03",
+      "grain": "site/process/shift / measurement basis",
+      "key": [
+        "site_id",
+        "process_id",
+        "shift_start",
+        "measurement_basis"
+      ],
+      "fields": [
+        {
+          "name": "production_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "process_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "shift_start",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "produced_tons",
+          "type": "decimal(18,3)",
+          "nullable": false
+        },
+        {
+          "name": "operating_minutes",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "measurement_basis",
+          "type": "enum:WET|DRY",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        }
+      ],
+      "rules": [
+        "produced_tons >= 0",
+        "operating_minutes between 0 and 480",
+        "do not sum successive process stages"
+      ],
+      "entity": "production_shift"
+    },
+    {
+      "id": "DC-03",
+      "version": "0.2.0",
+      "status": "reconciled_candidate",
+      "source": "S01",
+      "grain": "site/process/shift/plan version / measurement basis",
+      "key": [
+        "site_id",
+        "process_id",
+        "shift_start",
+        "plan_version",
+        "measurement_basis"
+      ],
+      "fields": [
+        {
+          "name": "target_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "process_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "shift_start",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "target_tons",
+          "type": "decimal(18,3)",
+          "nullable": false
+        },
+        {
+          "name": "plan_version",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "measurement_basis",
+          "type": "enum:WET|DRY",
+          "nullable": false
+        }
+      ],
+      "rules": [
+        "target_tons >= 0",
+        "preserve revisions",
+        "distinguish original from current approved target"
+      ],
+      "entity": "production_target"
+    },
+    {
+      "id": "DC-04",
+      "version": "0.2.0",
+      "status": "reconciled_candidate",
+      "source": "S03",
+      "grain": "equipment/shift",
+      "key": [
+        "equipment_id",
+        "shift_start"
+      ],
+      "fields": [
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "shift_start",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "scheduled_minutes",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "operating_minutes",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "idle_minutes",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "fuel_liters",
+          "type": "decimal(18,3)",
+          "nullable": true
+        },
+        {
+          "name": "energy_kwh",
+          "type": "decimal(18,3)",
+          "nullable": true
+        }
+      ],
+      "rules": [
+        "0 <= operating + idle <= scheduled <= 480",
+        "non-applicable fuel or energy is null",
+        "reconcile with consolidated downtime"
+      ],
+      "entity": "equipment_shift"
+    },
+    {
+      "id": "DC-05",
+      "version": "0.2.0",
+      "status": "reconciled_candidate",
+      "source": "S02",
+      "grain": "maintenance order",
+      "key": [
+        "work_order_id"
+      ],
+      "fields": [
+        {
+          "name": "work_order_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "maintenance_type",
+          "type": "enum:PREVENTIVE|CORRECTIVE|PREDICTIVE",
+          "nullable": false
+        },
+        {
+          "name": "failure_event_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp_utc",
+          "nullable": true
+        },
+        {
+          "name": "finished_at",
+          "type": "timestamp_utc",
+          "nullable": true
+        },
+        {
+          "name": "labor_hours",
+          "type": "decimal(18,3)",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "enum:OPEN|IN_PROGRESS|CLOSED|CANCELLED",
+          "nullable": false
+        },
+        {
+          "name": "estimated_labor_hours",
+          "type": "decimal(18,3)",
+          "nullable": true
+        },
+        {
+          "name": "active_repair_minutes",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "source_sequence",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "rules": [
+        "chronological timestamps when present",
+        "failure and downtime separate",
+        "labor hours are not elapsed repair duration"
+      ],
+      "entity": "work_order"
+    },
+    {
+      "id": "DC-06",
+      "version": "0.2.0",
+      "status": "reconciled_candidate",
+      "source": "S04",
+      "grain": "asset/measurement instant",
+      "key": [
+        "equipment_id",
+        "event_timestamp"
+      ],
+      "fields": [
+        {
+          "name": "event_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "event_timestamp",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "temperature_c",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "vibration_mm_s",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "pressure_bar",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "engine_rpm",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "operating_state",
+          "type": "enum:RUNNING|IDLE|STOPPED|UNKNOWN",
+          "nullable": false
+        },
+        {
+          "name": "schema_version",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "rules": [
+        "event_id unique",
+        "non-applicable sensors null",
+        "ranges contextual by equipment",
+        "late arrival and dedupe policy"
+      ],
+      "entity": "telemetry_reading"
+    },
+    {
+      "id": "DC-07",
+      "version": "0.2.0",
+      "status": "reconciled_candidate",
+      "source": "S01",
+      "grain": "financial posting line",
+      "key": [
+        "transaction_id"
+      ],
+      "fields": [
+        {
+          "name": "transaction_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "posting_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "cost_center_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "cost_category",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "enum:BRL",
+          "nullable": false
+        },
+        {
+          "name": "transaction_type",
+          "type": "enum:POSTING|REVERSAL",
+          "nullable": false
+        },
+        {
+          "name": "reversal_of_transaction_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "source_sequence",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "rules": [
+        "signed net postings",
+        "reversal compensates original",
+        "currency BRL in MVP"
+      ],
+      "entity": "cost_transaction"
+    },
+    {
+      "entity": "site",
+      "source": "S01",
+      "key": [
+        "site_id"
+      ],
+      "fields": [
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "timezone",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "site_id",
+      "foreign_keys": [],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "area",
+      "source": "S01",
+      "key": [
+        "area_id"
+      ],
+      "fields": [
+        {
+          "name": "area_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "area_id",
+      "foreign_keys": [
+        {
+          "field": "site_id",
+          "references": "site.site_id"
+        }
+      ],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "equipment_type",
+      "source": "S02",
+      "key": [
+        "equipment_type"
+      ],
+      "fields": [
+        {
+          "name": "equipment_type",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "equipment_type",
+      "foreign_keys": [],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "component",
+      "source": "S02",
+      "key": [
+        "component_id"
+      ],
+      "fields": [
+        {
+          "name": "component_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "component_id",
+      "foreign_keys": [
+        {
+          "field": "equipment_id",
+          "references": "equipment.equipment_id"
+        }
+      ],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "cost_center",
+      "source": "S01",
+      "key": [
+        "cost_center_id"
+      ],
+      "fields": [
+        {
+          "name": "cost_center_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "cost_center_id",
+      "foreign_keys": [
+        {
+          "field": "site_id",
+          "references": "site.site_id"
+        }
+      ],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "shift",
+      "source": "S03",
+      "key": [
+        "shift_id"
+      ],
+      "fields": [
+        {
+          "name": "shift_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "start_local",
+          "type": "time",
+          "nullable": false
+        },
+        {
+          "name": "duration_minutes",
+          "type": "integer",
+          "nullable": false
+        }
+      ],
+      "grain": "shift_id",
+      "foreign_keys": [],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "process",
+      "source": "S03",
+      "key": [
+        "process_id"
+      ],
+      "fields": [
+        {
+          "name": "process_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "process_id",
+      "foreign_keys": [],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "failure_type",
+      "source": "S02",
+      "key": [
+        "failure_type_id"
+      ],
+      "fields": [
+        {
+          "name": "failure_type_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "failure_type_id",
+      "foreign_keys": [],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "maintenance_type",
+      "source": "S02",
+      "key": [
+        "maintenance_type"
+      ],
+      "fields": [
+        {
+          "name": "maintenance_type",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "maintenance_type",
+      "foreign_keys": [],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "failure_event",
+      "source": "S02",
+      "key": [
+        "failure_event_id"
+      ],
+      "fields": [
+        {
+          "name": "failure_event_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "failure_type_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "restored_at",
+          "type": "timestamp_utc",
+          "nullable": true
+        },
+        {
+          "name": "eligible_for_mtbf",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "source_sequence",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "failure_event_id",
+      "foreign_keys": [
+        {
+          "field": "equipment_id",
+          "references": "equipment.equipment_id"
+        },
+        {
+          "field": "failure_type_id",
+          "references": "failure_type.failure_type_id"
+        }
+      ],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "downtime_event",
+      "source": "S02",
+      "key": [
+        "downtime_event_id"
+      ],
+      "fields": [
+        {
+          "name": "downtime_event_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "start_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "end_at",
+          "type": "timestamp_utc",
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "source_sequence",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "downtime_event_id",
+      "foreign_keys": [
+        {
+          "field": "equipment_id",
+          "references": "equipment.equipment_id"
+        }
+      ],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    },
+    {
+      "entity": "operating_budget",
+      "source": "S01",
+      "key": [
+        "site_id",
+        "cost_center_id",
+        "month",
+        "plan_version",
+        "currency"
+      ],
+      "fields": [
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "cost_center_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "month",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "plan_version",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "site_id/cost_center_id/month/plan_version/currency",
+      "foreign_keys": [],
+      "version": "0.2.0",
+      "status": "reconciled_candidate"
+    }
+  ],
+  "notes": [
+    "Seven v0.1 drafts retained as historical source files; this registry is the candidate for subsequent Silver implementation.",
+    "CDC fixture is a partial change event, not a full equipment snapshot; explicit source sequence is numeric within the synthetic log.",
+    "MTTR/backlog publication withheld until repair-event and temporal remaining-estimate semantics are supported. No cost allocation implied."
+  ]
+}
