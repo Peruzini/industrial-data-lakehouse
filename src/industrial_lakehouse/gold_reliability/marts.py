@@ -30,7 +30,7 @@ def downtime_union(shifts, downtime):
         .alias("downtime_minutes"))
 
 
-def reliability(shifts, downtime, failures):
+def reliability(shifts, downtime, failures, expected_days=None):
     if shifts.groupBy("equipment_id", "shift_start").count().where("count > 1").take(1):
         raise ValueError("duplicate shift")
     union = downtime_union(shifts, downtime)
@@ -52,7 +52,17 @@ def reliability(shifts, downtime, failures):
         F.countDistinct("failure_event_id").alias("eligible_failures"))
     result = days.join(events, ["equipment_id", "operational_date"], "full").fillna(
         {"eligible_failures": 0, "accepted_shifts": 0})
-    complete = F.col("accepted_shifts") == 3
+    if expected_days is not None:
+        if expected_days.groupBy("equipment_id", "operational_date").count().where("count > 1").take(1):
+            raise ValueError("duplicate expected equipment day")
+        result = expected_days.join(result, ["equipment_id", "operational_date"], "full").fillna(
+            {"accepted_shifts": 0, "eligible_failures": 0})
+    else:
+        result = result.withColumn("expected_shifts", F.lit(3))
+    result = result.withColumn("missing_shifts", F.col("expected_shifts") - F.col("accepted_shifts"))
+    if result.where("missing_shifts < 0 OR expected_shifts IS NULL").take(1):
+        raise ValueError("unexpected shift exposure")
+    complete = (F.col("missing_shifts") == 0) & (F.col("expected_shifts") > 0)
     return (result.withColumn("coverage_complete", complete)
             .withColumn("availability", F.when(complete & (F.col("scheduled_minutes") > 0),
                         F.col("available_minutes") / F.col("scheduled_minutes")))
@@ -60,6 +70,8 @@ def reliability(shifts, downtime, failures):
                         F.col("operating_minutes") / F.col("available_minutes")))
             .withColumn("mtbf_hours", F.when(complete & (F.col("eligible_failures") > 0),
                         F.col("operating_minutes") / 60 / F.col("eligible_failures")))
+            .withColumn("coverage_reason", F.when(F.col("expected_shifts") == 0, "NO_SCHEDULED_EXPOSURE")
+                        .when(~complete, "INCOMPLETE_SHIFT_COVERAGE").otherwise("COMPLETE"))
             .withColumn("mttr_hours", F.lit(None).cast("double"))
             .withColumn("mttr_reason", F.lit("REPAIR_EVENT_GRAIN_UNAVAILABLE")))
 
