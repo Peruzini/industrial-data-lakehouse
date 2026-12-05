@@ -1,0 +1,447 @@
+{
+  "version": "0.2.0",
+  "status": "proposed_pending_q_approval",
+  "contracts": [
+    {
+      "entity": "site",
+      "source": "S01",
+      "key": [
+        "site_id"
+      ],
+      "fields": [
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "timezone",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "site_id",
+      "foreign_keys": []
+    },
+    {
+      "entity": "area",
+      "source": "S01",
+      "key": [
+        "area_id"
+      ],
+      "fields": [
+        {
+          "name": "area_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "area_id",
+      "foreign_keys": [
+        {
+          "field": "site_id",
+          "references": "site.site_id"
+        }
+      ]
+    },
+    {
+      "entity": "equipment_type",
+      "source": "S02",
+      "key": [
+        "equipment_type"
+      ],
+      "fields": [
+        {
+          "name": "equipment_type",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "equipment_type",
+      "foreign_keys": []
+    },
+    {
+      "entity": "component",
+      "source": "S02",
+      "key": [
+        "component_id"
+      ],
+      "fields": [
+        {
+          "name": "component_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "component_id",
+      "foreign_keys": [
+        {
+          "field": "equipment_id",
+          "references": "equipment.equipment_id"
+        }
+      ]
+    },
+    {
+      "entity": "cost_center",
+      "source": "S01",
+      "key": [
+        "cost_center_id"
+      ],
+      "fields": [
+        {
+          "name": "cost_center_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "cost_center_id",
+      "foreign_keys": [
+        {
+          "field": "site_id",
+          "references": "site.site_id"
+        }
+      ]
+    },
+    {
+      "entity": "shift",
+      "source": "S03",
+      "key": [
+        "shift_id"
+      ],
+      "fields": [
+        {
+          "name": "shift_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "start_local",
+          "type": "time",
+          "nullable": false
+        },
+        {
+          "name": "duration_minutes",
+          "type": "integer",
+          "nullable": false
+        }
+      ],
+      "grain": "shift_id",
+      "foreign_keys": []
+    },
+    {
+      "entity": "process",
+      "source": "S03",
+      "key": [
+        "process_id"
+      ],
+      "fields": [
+        {
+          "name": "process_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "process_id",
+      "foreign_keys": []
+    },
+    {
+      "entity": "failure_type",
+      "source": "S02",
+      "key": [
+        "failure_type_id"
+      ],
+      "fields": [
+        {
+          "name": "failure_type_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "failure_type_id",
+      "foreign_keys": []
+    },
+    {
+      "entity": "maintenance_type",
+      "source": "S02",
+      "key": [
+        "maintenance_type"
+      ],
+      "fields": [
+        {
+          "name": "maintenance_type",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "maintenance_type",
+      "foreign_keys": []
+    },
+    {
+      "entity": "failure_event",
+      "source": "S02",
+      "key": [
+        "failure_event_id"
+      ],
+      "fields": [
+        {
+          "name": "failure_event_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "failure_type_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "restored_at",
+          "type": "timestamp_utc",
+          "nullable": true
+        },
+        {
+          "name": "eligible_for_mtbf",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "source_sequence",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "failure_event_id",
+      "foreign_keys": [
+        {
+          "field": "equipment_id",
+          "references": "equipment.equipment_id"
+        },
+        {
+          "field": "failure_type_id",
+          "references": "failure_type.failure_type_id"
+        }
+      ]
+    },
+    {
+      "entity": "downtime_event",
+      "source": "S02",
+      "key": [
+        "downtime_event_id"
+      ],
+      "fields": [
+        {
+          "name": "downtime_event_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "equipment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "start_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "end_at",
+          "type": "timestamp_utc",
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "source_sequence",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "downtime_event_id",
+      "foreign_keys": [
+        {
+          "field": "equipment_id",
+          "references": "equipment.equipment_id"
+        }
+      ]
+    },
+    {
+      "entity": "operating_budget",
+      "source": "S01",
+      "key": [
+        "site_id",
+        "cost_center_id",
+        "month",
+        "plan_version",
+        "currency"
+      ],
+      "fields": [
+        {
+          "name": "site_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "cost_center_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "month",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "plan_version",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "grain": "site_id/cost_center_id/month/plan_version/currency",
+      "foreign_keys": []
+    }
+  ],
+  "amendments": [
+    {
+      "id": "DC-01",
+      "add": [
+        {
+          "name": "source_sequence",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "DC-03",
+      "add": [
+        {
+          "name": "measurement_basis",
+          "type": "enum:WET|DRY",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "DC-05",
+      "add": [
+        {
+          "name": "estimated_labor_hours",
+          "type": "decimal(18,3)",
+          "nullable": true
+        },
+        {
+          "name": "active_repair_minutes",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "source_sequence",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "DC-07",
+      "add": [
+        {
+          "name": "reversal_of_transaction_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "source_sequence",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Source references are proposals; compound relationships and row validation finalized in integration.",
+    "Repair event grain and work-order remaining estimate history not yet defined; MTTR and backlog remain unavailable until approved."
+  ]
+}
