@@ -82,6 +82,105 @@ jobs:
             ${{ runner.temp }}/q02-evidence.json
             ${{ runner.temp }}/q03-evidence.json
             ${{ runner.temp }}/q03-junit/
+  airflow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: ephemeral-demo
+          POSTGRES_DB: demo
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U demo -d demo"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      SPARK_LOCAL_IP: '127.0.0.1'
+      PYSPARK_PYTHON: python
+      PYSPARK_SUBMIT_ARGS: '--driver-memory 2g pyspark-shell'
+      PYTHONPATH: ${{ github.workspace }}/src
+      LAKEHOUSE_POSTGRES_DSN: postgresql://demo:ephemeral-demo@127.0.0.1:5432/demo
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Create separate Spark and Airflow environments
+        run: |
+          python -m venv "$RUNNER_TEMP/spark"
+          python -m venv "$RUNNER_TEMP/airflow"
+          "$RUNNER_TEMP/spark/bin/python" -m pip install -r requirements-dev.txt
+          "$RUNNER_TEMP/airflow/bin/python" -m pip install -r requirements-airflow.txt --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.11.txt"
+          "$RUNNER_TEMP/spark/bin/python" -m pip check
+          "$RUNNER_TEMP/airflow/bin/python" -m pip check
+          echo "LAKEHOUSE_REAL_SPARK_PYTHON=$RUNNER_TEMP/spark/bin/python" >> "$GITHUB_ENV"
+          echo "PYSPARK_PYTHON=$RUNNER_TEMP/spark/bin/python" >> "$GITHUB_ENV"
+          echo "LAKEHOUSE_SPARK_PYTHON=$GITHUB_WORKSPACE/scripts/ops/q04_test_worker.sh" >> "$GITHUB_ENV"
+          echo "LAKEHOUSE_W04_RUN_ROOT=$RUNNER_TEMP/q04-runs" >> "$GITHUB_ENV"
+          echo "AIRFLOW_HOME=$RUNNER_TEMP/airflow-home" >> "$GITHUB_ENV"
+          echo "Q04_EVIDENCE=$RUNNER_TEMP/q04-evidence.json" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v4
+        id: delta-cache
+        with:
+          path: ${{ runner.temp }}/delta-jars
+          key: delta-jvm-v2-${{ runner.os }}-${{ hashFiles('scripts/ops/fetch_delta_jars.sh') }}
+      - name: Resolve pinned Delta JVM artifacts
+        run: |
+          jars=$(bash scripts/ops/fetch_delta_jars.sh "$RUNNER_TEMP/delta-jars")
+          echo "LAKEHOUSE_DELTA_JARS=$jars" >> "$GITHUB_ENV"
+      - uses: actions/cache/save@v4
+        if: steps.delta-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/delta-jars
+          key: ${{ steps.delta-cache.outputs.cache-primary-key }}
+      - name: Initialize Airflow and validate DAG definitions
+        run: |
+          "$RUNNER_TEMP/airflow/bin/airflow" version
+          "$RUNNER_TEMP/airflow/bin/airflow" db migrate
+          "$RUNNER_TEMP/airflow/bin/python" -m pip install pytest==8.3.5
+          "$RUNNER_TEMP/airflow/bin/python" -m pytest airflow_tests -v --junitxml="$RUNNER_TEMP/airflow-tests.xml"
+      - name: Real Airflow DAG retry recovery and replay
+        run: |
+          "$RUNNER_TEMP/airflow/bin/python" airflow_tests/q04_live.py
+          test -s "$Q04_EVIDENCE"
+      - name: Collect sanitized operational evidence
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/q04-artifacts"
+          for d in "$LAKEHOUSE_W04_RUN_ROOT"/q04-*; do
+            if test -d "$d"; then
+              dest="$RUNNER_TEMP/q04-artifacts/$(basename "$d")"
+              mkdir -p "$dest"
+              for name in sources bronze silver gold governance lineage observe monitoring governance-report lineage-report; do
+                if test -f "$d/$name.json"; then cp "$d/$name.json" "$dest/"; fi
+              done
+              for name in attempts alerts; do
+                if test -d "$d/$name"; then cp -r "$d/$name" "$dest/"; fi
+              done
+              for layer in silver gold; do
+                if test -f "$d/$layer-data/publication.json"; then
+                  cp "$d/$layer-data/publication.json" "$dest/$layer-publication.json"
+                fi
+              done
+            fi
+          done
+          if test -f "$LAKEHOUSE_W04_RUN_ROOT/released.json"; then cp "$LAKEHOUSE_W04_RUN_ROOT/released.json" "$RUNNER_TEMP/q04-artifacts/"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: q04-airflow-evidence
+          path: |
+            ${{ runner.temp }}/q04-evidence.json
+            ${{ runner.temp }}/airflow-tests.xml
+            ${{ runner.temp }}/q04-artifacts/
   compose:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -96,10 +195,11 @@ jobs:
         run: docker compose down -v
   gate:
     runs-on: ubuntu-24.04
-    needs: [integrated, compose]
+    needs: [integrated, compose, airflow]
     if: always()
     steps:
       - env:
           INTEGRATED: ${{ needs.integrated.result }}
           COMPOSE: ${{ needs.compose.result }}
-        run: test "$INTEGRATED" = success && test "$COMPOSE" = success
+          AIRFLOW: ${{ needs.airflow.result }}
+        run: test "$INTEGRATED" = success && test "$COMPOSE" = success && test "$AIRFLOW" = success

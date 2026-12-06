@@ -1,0 +1,3 @@
+# W04B B — publication governance
+
+Exact logical inventory equality for 19 source entities, one Bronze, 21 Silver including quarantine/history and 25 Gold, 47 physical table versions. Verify pinned manifest identity, product gates, version/count validity and actual persisted product eligibility (three marts with unsupported measure restrictions). Runtime adapter reads pinned Delta versions and exports immutable governance-report.json. Focused test uses manifest-shaped files and injected readback rows; actual Spark reader in Q04. Declarative owner and retention/access rules remain non-enforced; no enterprise IAM, deletion or compliance certification. Full quality rules remain in Silver and Gold; this is an additional governance gate, not replacement.
