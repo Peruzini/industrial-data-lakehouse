@@ -1,0 +1,3 @@
+# W04 O — opening increment
+
+Sanitized stage duration/outcome metrics, exact Silver accepted/rejected reconciliation, freshness against explicit UTC cutoff, local critical/warning decisions. Default candidate thresholds: rejection fraction >2%, age >24h, incomplete exposure warning; failed stage or absent Silver input blocks gate. Fixture test uses measured Q03 counts but does not read actual runtime artifact yet. W04B adds persistent structured metrics/attempt events, independently measured stage counts, real receipt integration and alert outbox/idempotence; Q04 validates actual failure and retry. No SLA or external notifications claimed.
