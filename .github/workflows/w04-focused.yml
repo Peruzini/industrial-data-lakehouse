@@ -28,6 +28,9 @@ jobs:
           python -m pip install "apache-airflow==3.4.0" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.11.txt"
           python -m pip check
           airflow version
+      - name: Test real Airflow DAG graph
+        if: github.ref_name == 'feature/w04-d-orchestration'
+        run: python -m pytest airflow_tests -v
       - name: Owned suite
         env:
           BRANCH: ${{ github.ref_name }}
