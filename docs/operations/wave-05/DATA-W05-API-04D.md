@@ -1,0 +1,2 @@
+# API-04D — read-only investigation
+API-04 GitHub run 47700210878: Jobs submit accepted run 630764475265041; terminal INTERNAL_ERROR / FAILED; 11 requests, 1 POST. No successful notebook task or table verified. API-05 remains gated. Read existing run and task/output metadata, emit allowlisted diagnostic tags only, check whether expected smoke table exists. No retry, job submission, cancellation, compute provisioning, or transfer.
