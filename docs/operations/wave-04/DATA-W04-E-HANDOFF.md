@@ -1,0 +1,3 @@
+# W04B E — runtime lineage
+
+Full 25-table declared dependency inventory, actual source batch manifests and payload checksums (snapshots, CDC and anomalies), Bronze version, Silver pinned versions including quarantine, Gold/Silver manifest hash binding and technical receipt nodes. Runtime export is immutable/replay-stable. Focused test uses complete Gold-shaped fixture inventory, actual local files and tamper detection; Q04 must run against real artifacts. Calendar and schedule dependencies are declared contextual relationships; no automatic column or record-level lineage. Source batch nodes preserve batch identity; run-specific graph avoids claiming globally unique version IDs across independent storage roots.

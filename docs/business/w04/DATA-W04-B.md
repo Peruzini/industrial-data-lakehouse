@@ -1,0 +1,3 @@
+# W04 B — opening increment
+
+Policy registry covering 19 source datasets, 1 Bronze table, 21 Silver tables (including history and quarantine), 25 Gold tables = 66 entries. Synthetic owner roles, classification, proposed retention, explicit non-enforcement of access/retention. Product eligibility checks preserve null unsupported or incomplete metrics. Tests cover inventory, unknown dataset and invalid measure. W04B must bind actual published inventory, product grain, rule catalogue, policy version and quality reports with approved thresholds; no RBAC deployment, actual deletion or regulatory certification.

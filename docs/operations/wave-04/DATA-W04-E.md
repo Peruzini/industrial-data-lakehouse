@@ -1,0 +1,3 @@
+# W04 E — opening increment
+
+Deterministic explicit version graph; source manifest digest, Bronze input version, Silver tables including quarantine and Gold dimensions/facts/marts. Validates declared dependency inventory, missing endpoints, cycles and version mismatch. Tests use small manifest-shaped fixtures only. W04B must bind actual source batch manifests (including CDC/anomaly batches), Silver/Gold manifest digest and run identity, explicit full 25-table dependency map, independent completeness checks and export with actual pipeline receipts. No row/column lineage or OpenLineage backend claimed.
