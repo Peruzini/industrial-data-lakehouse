@@ -2,6 +2,7 @@ name: DATA-W05-API-01 Databricks identity probe
 on:
   push:
     branches: ['operations/w05-api-01-candidate', 'operations/w05-api-01-live']
+    paths: ['src/industrial_lakehouse/platforms/api_probe.py', 'tests/w05_api/test_api_probe.py']
 permissions:
   contents: read
 concurrency:
