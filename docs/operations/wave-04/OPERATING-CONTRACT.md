@@ -1,0 +1,11 @@
+# W04 operating contract v0.1 (candidate)
+
+Stage order: sources → bronze → silver → gold → governance → lineage → observe. Task handoffs use a small JSON stage receipt, not raw rows/XCom data. Each receipt: schema_version 1, run_id, stage, status PASS/FAIL, input_receipt_hash (null for sources), started_at and finished_at UTC, output object referencing immutable artifacts; digest SHA256 of sorted compact JSON. Same run identity across chain, predecessor digest exact, reject mismatch or incomplete evidence. D initial DAG verifies receipts only; W04B must implement real stage execution and restartable idempotent handlers. Bronze/Silver/Gold retain existing manifest versions and cursor authority, no cross-table ACID. Immutable receipt conflicts fail closed. Run key safe and bounded; explicit logical interval/cutoff required in later execution.
+
+E: dataset namespace local/industrial, identity layer/name/version, inputs and outputs from pinned manifests; edges declare dataset dependencies, not evidence of row-level or column-level lineage. Reject unknown endpoints or cycles; export JSON, include quarantine edges. Source snapshots must later use actual manifest hashes, Bronze Delta version, Silver versions and 25 Gold versions. No mutable latest.
+
+B: registry inventory includes source/bronze/silver/gold, owners are synthetic team roles not named people; internal synthetic operational data, restricted quarantine/technical provenance; retention periods proposed, not enforced deletion or actual RBAC. Business quality gates preserve null unsupported measures and incomplete coverage. No PII or real operational data. Policy change versioned.
+
+O: UTC structured metrics from immutable receipts, no secrets/raw payload logging; distinct attempt IDs, elapsed time, counts per stage, quality rejection fraction, incomplete equipment days and freshness relative to explicit cutoff. Thresholds proposed dev policy, not contracted SLA; emit alert decisions locally, not external notifications. Critical failures block publication/next stage; warnings do not override quality eligibility.
+
+Q04 reconciles these interfaces and actual existing artifacts, verifies all stage handlers with real Airflow, preserves Q03 evidence. No service charges or main merge.

@@ -1,0 +1,42 @@
+name: Wave 04 focused checks
+on:
+  push:
+    branches: ['feature/w04-*']
+permissions:
+  contents: read
+concurrency:
+  group: w04-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 ruff==0.11.13
+      - run: ruff check src tests
+      - run: python -m compileall -q src tests
+      - name: Install constrained Airflow only for orchestration
+        if: github.ref_name == 'feature/w04-d-orchestration'
+        run: |
+          python -m pip install "apache-airflow==3.4.0" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.11.txt"
+          python -m pip check
+          airflow version
+      - name: Owned suite
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          case "$BRANCH" in
+            feature/w04-d-orchestration) suite=tests/w04_d ;;
+            feature/w04-e-lineage) suite=tests/w04_e ;;
+            feature/w04-b-governance) suite=tests/w04_b ;;
+            feature/w04-o-observability) suite=tests/w04_o ;;
+            *) exit 2 ;;
+          esac
+          python -m pytest "$suite" -v
