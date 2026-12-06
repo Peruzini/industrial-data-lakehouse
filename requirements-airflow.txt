@@ -1,0 +1,2 @@
+# Install in a separate Python 3.11 venv with the official constraints file.
+apache-airflow==3.4.0

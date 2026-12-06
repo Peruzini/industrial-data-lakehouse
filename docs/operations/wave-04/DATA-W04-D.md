@@ -1,0 +1,3 @@
+# W04 D — opening increment
+
+Real Airflow SDK DAG definition, seven dependency-linked tasks, manual only, max_active_runs=1, no retries for deterministic evidence rejection. Each task validates an existing receipt chain; XCom carries only digest. Local receipt fixtures test tampering, path safety and failed stage. DAG import/graph test in separate Airflow environment; no live scheduler or actual ETL execution yet. W04B must implement actual stage handlers and immutable receipts over pinned Bronze/Silver/Gold, scheduler/dev runtime, retry classification, and actual dag.test execution. No fake PASS if receipt missing.
