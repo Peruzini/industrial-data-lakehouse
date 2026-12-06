@@ -30,7 +30,9 @@ def industrial_pipeline():
         if result.returncode == 75:
             raise RuntimeError("classified transient pre-write failure")
         if result.returncode:
-            raise AirflowFailException("stage process failed; see sanitized attempt receipt")
+            errors = re.findall(r"^STAGE_ERROR_TYPE=([A-Za-z0-9_]+)$", result.stdout, re.MULTILINE)
+            code = errors[-1] if errors else "UNKNOWN"
+            raise AirflowFailException("stage process failed: " + code)
         matches = re.findall(r"^STAGE_DIGEST=([0-9a-f]{64})$", result.stdout, re.MULTILINE)
         if len(matches) != 1:
             raise AirflowFailException("invalid stage handoff")

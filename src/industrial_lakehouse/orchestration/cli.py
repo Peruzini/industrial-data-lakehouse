@@ -7,7 +7,7 @@ from industrial_lakehouse.orchestration import dev_stages
 from industrial_lakehouse.orchestration.execution import execute_stage, TransientStageError
 
 
-def main():
+def main(handler_wrapper=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--run", required=True)
@@ -21,11 +21,20 @@ def main():
         modules = {"governance": "governance.runtime", "lineage": "lineage.runtime",
                    "observe": "monitoring.runtime"}
         handler = importlib.import_module("industrial_lakehouse." + modules[args.stage]).run
+    if handler_wrapper is not None:
+        handler = handler_wrapper(args.run, args.stage, handler)
     try:
-        print("STAGE_DIGEST=" + execute_stage(args.root, args.run, args.stage, handler,
-                                              previous_hash=args.previous))
+        digest = execute_stage(args.root, args.run, args.stage, handler,
+                               previous_hash=args.previous)
+        if args.stage == "observe":
+            from industrial_lakehouse.orchestration.release import promote
+            promote(args.root, args.run)
+        print("STAGE_DIGEST=" + digest)
     except TransientStageError:
         raise SystemExit(75) from None
+    except Exception as exc:
+        print("STAGE_ERROR_TYPE=" + type(exc).__name__)
+        raise SystemExit(1) from None
 
 
 if __name__ == "__main__":
