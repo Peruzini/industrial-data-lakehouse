@@ -1,7 +1,7 @@
 name: Validate Industrial Lakehouse
 on:
   push:
-    branches: [main, 'feature/**', '!feature/w02-*', '!feature/w03-*', '!feature/w04-*', '!feature/w05-*', 'integration/**']
+    branches: [main, 'feature/**', '!feature/w02-*', '!feature/w03-*', '!feature/w04-*', '!feature/w05-*', 'integration/**', '!integration/data-wave-05']
   pull_request:
     types: [ready_for_review]
 permissions:

@@ -1,0 +1,2 @@
+# W05B D — target notebook sequence
+01 managed smoke; 02 complete 47-table migration with checksummed artifact; 03 native Gold recomputation from pinned migrated Silver. Explicit Free Edition operator confirmation, existing schema/volume, independent run keys, no cluster provisioning, no secrets. Requires integrated W05B source package and an authenticated workspace. Local named Delta test previously passed; actual Databricks serverless execution remains BLOCKED until workspace access. Run 01 first, then 02, then 03, preserve JSON outputs and actual run URLs.
