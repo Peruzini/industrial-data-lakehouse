@@ -77,8 +77,23 @@ def export_release(spark, release_root, directory):
             raise ValueError("dev transfer limit exceeded")
         tables.append(export_table(spark, frame, directory, layer=layer, name=name,
                                    source_version=source_version))
+    # Preserve technical source evidence separately from target operational metadata.
+    evidence = directory / "source-evidence"
+    evidence.mkdir()
+    copies = {}
+    for relative in ("silver-data/publication.json", "gold-data/publication.json",
+                     "governance-report.json", "lineage-report.json", "monitoring.json"):
+        target = evidence / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((root / relative).read_bytes())
+        copies[str(target.relative_to(directory))] = digest(target)
+    for receipt in sorted((root / "bronze-receipts").glob("*.json")):
+        target = evidence / "bronze-receipts" / receipt.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(receipt.read_bytes())
+        copies[str(target.relative_to(directory))] = digest(target)
     manifest = dict(schema_version=1, scope="q04_dev_snapshot", release_hash=release_hash,
-                    tables=tables)
+                    tables=tables, source_evidence=copies)
     path = directory / "snapshot-manifest.json"
     with path.open("x") as stream:
         json.dump(manifest, stream, sort_keys=True)
@@ -131,6 +146,7 @@ def import_release(spark, directory, spark_root, namespace, run_key, manifest_sh
     if (manifest["schema_version"] != 1 or manifest["scope"] != "q04_dev_snapshot"
             or len(entries) != 47 or len(keys) != 47 or counts != {"bronze": 1, "silver": 21, "gold": 25}):
         raise ValueError("incomplete Q04 snapshot inventory")
+    validate_evidence(directory, manifest)
     # Verify all staged files before creating the first target table.
     for entry in entries:
         validate_entry(directory, entry)
@@ -139,3 +155,34 @@ def import_release(spark, directory, spark_root, namespace, run_key, manifest_sh
     return dict(gate="PASS", scope="snapshot_migration_not_native_etl",
                 release_hash=manifest["release_hash"], manifest_sha256=manifest_sha256,
                 tables=results)
+
+
+def validate_evidence(directory, manifest):
+    files = manifest.get("source_evidence", {})
+    required = {"source-evidence/" + name for name in (
+        "silver-data/publication.json", "gold-data/publication.json", "governance-report.json",
+        "lineage-report.json", "monitoring.json")}
+    if not required <= files.keys():
+        raise ValueError("missing source evidence")
+    for relative, checksum in files.items():
+        path = (directory / relative).resolve()
+        if not path.is_relative_to((directory / "source-evidence").resolve()) or not path.is_file():
+            raise ValueError("unsafe source evidence path")
+        if digest(path) != checksum:
+            raise ValueError("source evidence checksum mismatch")
+    root = directory / "source-evidence"
+    silver = json.loads((root / "silver-data/publication.json").read_text())
+    gold = json.loads((root / "gold-data/publication.json").read_text())
+    governance = json.loads((root / "governance-report.json").read_text())
+    versions = {"bronze/raw": silver["input_bronze_version"]}
+    versions.update({"silver/" + n: v for n, v in silver["tables"].items()})
+    versions.update({"gold/" + n: v["version"] for n, v in
+                     (gold["dimensional_tables"] | gold["products"]).items()})
+    actual = {e["layer"] + "/" + e["dataset"]: e["source_version"] for e in manifest["tables"]}
+    if actual != versions or versions != governance["published_versions"]:
+        raise ValueError("source evidence version mismatch")
+    receipt_files = {str(p.relative_to(directory)) for p in
+                     (root / "bronze-receipts").glob("*.json")}
+    if len(receipt_files) != 24 or receipt_files != set(files) - required:
+        raise ValueError("source receipt inventory mismatch")
+    return root, silver
