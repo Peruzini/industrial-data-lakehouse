@@ -19,7 +19,7 @@ def hashes(directory):
     paths = [directory / (s + ".json") for s in STAGES]
     paths += sorted((directory / "attempts").glob("*.json"))
     paths += sorted((directory / "alerts").glob("*.json"))
-    paths += [directory / p for p in ("lineage.json", "governance.json", "monitoring.json",
+    paths += [directory / p for p in ("lineage-report.json", "governance-report.json", "monitoring.json",
                                       "silver-data/publication.json", "gold-data/publication.json")]
     paths += sorted(directory.glob("**/_delta_log/*.json"))
     return {str(p.relative_to(directory)): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -47,8 +47,8 @@ def main():
     blocked = launch("q04-main", 1, "failed")
     assert blocked["sources"] == "success" and blocked["gold"] == "success"
     assert blocked["governance"] == "failed"
-    assert not (directory / "governance.json").exists()
-    assert not (directory / "lineage.json").exists()
+    assert not (directory / "governance-report.json").exists()
+    assert not (directory / "lineage-report.json").exists()
     assert not (root / "released.json").exists()
     before = {stage: (directory / (stage + ".json")).read_bytes() for stage in STAGES[:4]}
     initial_attempts = [read(p) for p in (directory / "attempts").glob("*.json")]
@@ -67,8 +67,8 @@ def main():
     assert read(root / "released.json")["final_receipt_hash"] == digest
     silver = read(directory / "silver-data/publication.json")
     gold = read(directory / "gold-data/publication.json")
-    governance = read(directory / "governance.json")
-    lineage = read(directory / "lineage.json")
+    governance = read(directory / "governance-report.json")
+    lineage = read(directory / "lineage-report.json")
     monitor = read(directory / "monitoring.json")
     assert silver["snapshot_input"] == 18576 and silver["rejected_events"] == 157
     assert sum(silver["accepted_counts"].values()) == 18419

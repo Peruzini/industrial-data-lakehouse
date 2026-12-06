@@ -35,7 +35,10 @@ def validate_output(directory, output):
     if not isinstance(artifacts, dict) or not artifacts:
         raise ValueError("stage output requires immutable artifacts")
     for relative, expected in artifacts.items():
-        if file_digest(safe_artifact(directory, relative)) != expected:
+        target = safe_artifact(directory, relative)
+        if target.parent == directory.resolve() and target.name in {s + ".json" for s in STAGES}:
+            raise ValueError("artifact collides with reserved stage receipt")
+        if file_digest(target) != expected:
             raise ValueError("stage artifact digest mismatch")
 
 

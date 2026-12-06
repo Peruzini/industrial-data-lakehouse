@@ -38,7 +38,7 @@ def test_full_manifest_inventory(tmp_path):
     first = run(root)
     assert first["gold_tables"] == 25
     assert first == run(root)
-    graph = json.loads((root / "lineage.json").read_text())
+    graph = json.loads((root / "lineage-report.json").read_text())
     assert len([n for n in graph["nodes"] if n["layer"] == "gold"]) == 25
     assert any(e["target"] == "silver/quarantine@0" for e in graph["edges"])
     assert any(e["source"].startswith("metadata/receipt-") and

@@ -159,7 +159,7 @@ jobs:
             if test -d "$d"; then
               dest="$RUNNER_TEMP/q04-artifacts/$(basename "$d")"
               mkdir -p "$dest"
-              for name in sources bronze silver gold governance lineage observe monitoring; do
+              for name in sources bronze silver gold governance lineage observe monitoring governance-report lineage-report; do
                 if test -f "$d/$name.json"; then cp "$d/$name.json" "$dest/"; fi
               done
               for name in attempts alerts; do

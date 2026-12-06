@@ -76,9 +76,9 @@ def run(directory):
                   gold_table_count=len(DEPENDENCIES), silver_manifest_hash=canonical_hash,
                   gold_manifest_hash=digest(gold_path),
                   scope="declared_dataset_version_dependencies")
-    path = directory / "lineage.json"
+    path = directory / "lineage-report.json"
     if path.exists() and json.loads(path.read_text()) != result:
         raise ValueError("immutable lineage conflict")
     atomic_json(path, result)
-    return {"artifacts": {"lineage.json": digest(path)}, "nodes": len(result["nodes"]),
+    return {"artifacts": {"lineage-report.json": digest(path)}, "nodes": len(result["nodes"]),
             "edges": len(result["edges"]), "gold_tables": len(DEPENDENCIES)}

@@ -28,3 +28,15 @@ def test_retry_resume_and_tamper(tmp_path):
     (tmp_path / "run/source.json").write_text("tampered")
     with pytest.raises(ValueError, match="digest"):
         execute_stage(tmp_path, "run", "bronze", handler, previous_hash=first)
+
+
+def test_reserved_receipt_artifact_rejected(tmp_path):
+    def handler(root):
+        # A handler must never designate a stage receipt as a data artifact.
+        path = root / "governance.json"
+        path.write_text("report")
+        return artifact_output(root, [path])
+
+    with pytest.raises(ValueError, match="reserved stage receipt"):
+        execute_stage(tmp_path, "collision", "sources", handler)
+    assert not (tmp_path / "collision/sources.json").exists()

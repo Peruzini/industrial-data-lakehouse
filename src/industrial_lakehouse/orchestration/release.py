@@ -21,12 +21,12 @@ def promote(root, run_id):
             receipt = json.loads((directory / (stage + ".json")).read_text())
             validate_output(directory, receipt["output"])
         manifests = {}
-        for relative in ("gold-data/publication.json", "governance.json", "monitoring.json"):
+        for relative in ("gold-data/publication.json", "governance-report.json", "monitoring.json"):
             path = directory / relative
             if json.loads(path.read_text()).get("gate") != "PASS":
                 raise ValueError("operational release blocked")
             manifests[relative] = file_digest(path)
-        manifests["lineage.json"] = file_digest(directory / "lineage.json")
+        manifests["lineage-report.json"] = file_digest(directory / "lineage-report.json")
         result = dict(gate="PASS", run_id=run_id, final_receipt_hash=prior,
                       artifacts=manifests)
         target = root / "released.json"

@@ -78,9 +78,9 @@ def run(directory):
         result = inspect(directory, json.loads(REGISTRY.read_text()), reader)
     finally:
         spark.stop()
-    path = directory / "governance.json"
+    path = directory / "governance-report.json"
     if path.exists() and json.loads(path.read_text()) != result:
         raise ValueError("immutable governance conflict")
     atomic_json(path, result)
-    return {"artifacts": {"governance.json": hashlib.sha256(path.read_bytes()).hexdigest()},
+    return {"artifacts": {"governance-report.json": hashlib.sha256(path.read_bytes()).hexdigest()},
             "registered": result["registered"], "gate": result["gate"]}
