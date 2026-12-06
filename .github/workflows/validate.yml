@@ -41,8 +41,17 @@ jobs:
           java-version: '17'
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pip check
-      - run: ruff check src tests
+      - run: ruff check src tests scripts/ops/summarize_test_evidence.py
+      - run: bash -n scripts/ops/fetch_delta_jars.sh scripts/ops/run_isolated_tests.sh
+      - name: Test offline dependency fallback
+        run: python -m pytest -q tests/operations/test_delta_resolver.py
       - run: python -m compileall -q src tests
+      - name: Restore verified Delta JVM cache
+        id: delta-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/delta-jars
+          key: delta-jvm-v2-${{ runner.os }}-${{ hashFiles('scripts/ops/fetch_delta_jars.sh') }}
       - name: Resolve pinned Delta JVM artifacts
         run: |
           jars=$(bash scripts/ops/fetch_delta_jars.sh "$RUNNER_TEMP/delta-jars")
@@ -50,6 +59,12 @@ jobs:
           echo "Q01_EVIDENCE=$RUNNER_TEMP/q01-evidence.json" >> "$GITHUB_ENV"
           echo "Q02_EVIDENCE=$RUNNER_TEMP/q02-evidence.json" >> "$GITHUB_ENV"
           echo "Q03_EVIDENCE=$RUNNER_TEMP/q03-evidence.json" >> "$GITHUB_ENV"
+      - name: Save verified Delta JVM cache
+        if: steps.delta-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/delta-jars
+          key: ${{ steps.delta-cache.outputs.cache-primary-key }}
       - name: All suites and real Sources-to-Gold pipeline
         run: bash scripts/ops/run_isolated_tests.sh "$RUNNER_TEMP/q03-junit"
       - name: Publish measured reconciliation
