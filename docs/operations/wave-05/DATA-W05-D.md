@@ -1,0 +1,3 @@
+# W05-D — Databricks Free Edition
+
+Executable Databricks source notebook in notebooks/databricks/01_managed_smoke.py, explicit existing dedicated schema and absolute Git folder. No paid resource provisioning, no custom cluster, no credential collection. Named managed Delta creation and replay verification, exact decimal/date/null readback. Local CI uses real Spark/Delta metastore; notebook needs actual Databricks session. A successful smoke is not full migration or native transformation certification. Next: run notebook in Free Edition, record actual platform evidence and bind release export. If source-format import does not retain serverless metadata, create Python notebook on serverless and copy cells. No classic compute fallback.
