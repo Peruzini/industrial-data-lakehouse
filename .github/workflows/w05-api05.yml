@@ -1,0 +1,54 @@
+name: DATA-W05-API-05 Certified snapshot transfer
+on:
+  push:
+    branches: ['operations/w05-api-01-candidate', 'operations/w05-api-01-live']
+    paths: ['src/industrial_lakehouse/platforms/api_transfer.py', 'tests/w05_api/test_api_transfer.py', '.github/workflows/w05-api05.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: databricks-api05-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 ruff==0.11.13
+      - run: ruff check src/industrial_lakehouse/platforms/api_transfer.py tests/w05_api/test_api_transfer.py
+      - run: PYTHONPATH=src python -m pytest tests/w05_api/test_api_transfer.py -v
+  live:
+    if: github.ref == 'refs/heads/operations/w05-api-01-live' && github.repository == 'Peruzini/industrial-data-lakehouse'
+    needs: contract
+    environment: databricks-free-api01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download exact original GitHub artifact ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 90 --max-filesize 33554432 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -o "$RUNNER_TEMP/q04-original.zip" "https://api.github.com/repos/Peruzini/industrial-data-lakehouse/actions/artifacts/16004717611/zip"
+          echo "d404ff289df4fbbc90eeabc9b7bd60e5acb1ef5a16d7da781917909b9b10f6ac  $RUNNER_TEMP/q04-original.zip" | sha256sum --check
+      - name: Verify and transfer certified files create-only
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          Q04_ARCHIVE: ${{ runner.temp }}/q04-original.zip
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.api_transfer import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api05-transfer-evidence
+          path: ${{ runner.temp }}/api05-evidence.json
+          retention-days: 7
+          if-no-files-found: error
