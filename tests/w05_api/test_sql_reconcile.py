@@ -19,3 +19,14 @@ def test_documented_full_type(aux):
 ])
 def test_conflict(column):
     assert not reconcile_decimal(column)[1]
+
+
+def test_observed_zero_placeholder():
+    column = {"type_text": "DECIMAL(12,2)", "type_json": '"decimal(12,2)"',
+              "type_precision": 0, "type_scale": 0}
+    report, ok = reconcile_decimal(column)
+    assert ok and report["auxiliary_zero_placeholder"] is True
+    assert not reconcile_decimal({**column, "type_json": '"decimal(12,3)"'})[1]
+    assert not reconcile_decimal({**column, "type_json": None})[1]
+    assert not reconcile_decimal({**column, "type_precision": 12})[1]
+    assert not reconcile_decimal({**column, "type_scale": 2})[1]

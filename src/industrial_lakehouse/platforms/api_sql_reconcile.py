@@ -38,7 +38,11 @@ def reconcile_decimal(column):
         return result, False
     if result["type_json_present"] and json_pair != [12, 2]:
         return result, False
-    if any(x is not None and x != y for x, y in zip(auxiliary, [12, 2])):
+    if auxiliary == [0, 0] and json_pair == text_pair == [12, 2]:
+        # Observed UC placeholder: zero precision cannot be a valid DECIMAL.
+        # Require both complete representations AND independently typed notebook readback.
+        result["auxiliary_zero_placeholder"] = True
+    elif any(x is not None and x != y for x, y in zip(auxiliary, [12, 2])):
         return result, False
     return result, True
 
