@@ -1,0 +1,51 @@
+name: DATA-W05-API-06 Certified Delta migration
+on:
+  push:
+    branches: ['operations/w05-api-01-candidate', 'operations/w05-api-01-live']
+    paths: ['src/industrial_lakehouse/platforms/api_migration.py', 'tests/w05_api/test_api_migration.py', 'notebooks/databricks/02_migrate_release_api06.py', '.github/workflows/w05-api06.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: databricks-api06-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 ruff==0.11.13
+      - run: ruff check src/industrial_lakehouse/platforms/api_migration.py tests/w05_api/test_api_migration.py
+      - run: PYTHONPATH=src python -m pytest tests/w05_api/test_api_migration.py -v
+  live:
+    if: github.ref == 'refs/heads/operations/w05-api-01-live' && github.repository == 'Peruzini/industrial-data-lakehouse'
+    needs: contract
+    environment: databricks-free-api01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify preceding transfer workflow succeeded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Peruzini/industrial-data-lakehouse/actions/runs/47712408549 --jq 'select(.head_sha=="6a6a8a8f6505a6bcb8e2c972eaa2f2d64fd61dff" and .conclusion=="success") | .id' | grep -x 47712408549
+      - name: Submit one certified migration run
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.api_migration import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api06-migration-evidence
+          path: ${{ runner.temp }}/api06-evidence.json
+          retention-days: 7
