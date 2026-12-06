@@ -1,0 +1,2 @@
+# W05B B — Fabric target
+Complete migration notebook uses default attached schema-enabled Lakehouse, Files relative Spark paths and /lakehouse/default driver path for checksum validation. Existing eligible trial and explicit operator confirmation required. Shared adapter maps independent target Delta versions. SQL analytics endpoint visibility, actual Fabric runtime and schema support remain unverified. No trial activation or capacity provisioning. Native Gold adapter can be evaluated later with named target tables; no actual Fabric execution claimed.

@@ -1,0 +1,2 @@
+# W05B O — evidence gates
+Verify package digest, complete source version map, actual destination versions and counts, native Gold parity for all 25 tables and separate target identities. Report consistency is not managed platform attestation. Human workspace evidence must establish Free Edition/trial eligibility, code revision, run URL, runtime and quotas. Native Bronze/Silver explicitly not certified. No payment or credentials requested.
