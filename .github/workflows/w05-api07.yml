@@ -1,0 +1,53 @@
+name: DATA-W05-API-07 Native Gold reconstruction
+on:
+  push:
+    branches: ['operations/w05-api-01-candidate', 'operations/w05-api-01-live']
+    paths: ['src/industrial_lakehouse/platforms/api_gold_bundle.py', 'src/industrial_lakehouse/platforms/api_native_gold.py', 'tests/w05_api/test_api_native_gold.py', 'notebooks/databricks/03_native_gold_api07.py', '.github/workflows/w05-api07.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: databricks-api07-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 ruff==0.11.13
+      - run: ruff check src/industrial_lakehouse/platforms/api_gold_bundle.py src/industrial_lakehouse/platforms/api_native_gold.py tests/w05_api/test_api_native_gold.py
+      - run: PYTHONPATH=src python -m pytest tests/w05_api/test_api_native_gold.py -v
+  live:
+    if: github.ref == 'refs/heads/operations/w05-api-01-live' && github.repository == 'Peruzini/industrial-data-lakehouse'
+    needs: contract
+    environment: databricks-free-api01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require exact API-06 migration workflow success
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Peruzini/industrial-data-lakehouse/actions/runs/47712796756 --jq 'select(.head_sha=="b3b8076c337d29a156f9cf89094f9eb477c5acee" and .conclusion=="success") | .id' | grep -x 47712796756
+      - name: Submit certified native Gold once
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.api_native_gold import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api07-native-gold-evidence
+          path: ${{ runner.temp }}/api07-evidence.json
+          retention-days: 7
