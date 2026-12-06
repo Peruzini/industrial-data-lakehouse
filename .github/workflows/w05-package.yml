@@ -1,0 +1,144 @@
+name: W05B certified snapshot and native Gold local parity
+on:
+  push:
+    branches: ['integration/data-wave-05']
+permissions:
+  contents: read
+concurrency:
+  group: w05-package-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: ephemeral-demo
+          POSTGRES_DB: demo
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U demo -d demo"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      SPARK_LOCAL_IP: '127.0.0.1'
+      PYSPARK_PYTHON: python
+      PYSPARK_SUBMIT_ARGS: '--driver-memory 2g pyspark-shell'
+      PYTHONPATH: ${{ github.workspace }}/src
+      LAKEHOUSE_POSTGRES_DSN: postgresql://demo:ephemeral-demo@127.0.0.1:5432/demo
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Create separate Spark and Airflow environments
+        run: |
+          python -m venv "$RUNNER_TEMP/spark"
+          python -m venv "$RUNNER_TEMP/airflow"
+          "$RUNNER_TEMP/spark/bin/python" -m pip install -r requirements-dev.txt
+          "$RUNNER_TEMP/airflow/bin/python" -m pip install -r requirements-airflow.txt --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.11.txt"
+          "$RUNNER_TEMP/spark/bin/python" -m pip check
+          "$RUNNER_TEMP/airflow/bin/python" -m pip check
+          echo "LAKEHOUSE_REAL_SPARK_PYTHON=$RUNNER_TEMP/spark/bin/python" >> "$GITHUB_ENV"
+          echo "PYSPARK_PYTHON=$RUNNER_TEMP/spark/bin/python" >> "$GITHUB_ENV"
+          echo "LAKEHOUSE_SPARK_PYTHON=$GITHUB_WORKSPACE/scripts/ops/q04_test_worker.sh" >> "$GITHUB_ENV"
+          echo "LAKEHOUSE_W04_RUN_ROOT=$RUNNER_TEMP/q04-runs" >> "$GITHUB_ENV"
+          echo "AIRFLOW_HOME=$RUNNER_TEMP/airflow-home" >> "$GITHUB_ENV"
+          echo "Q04_EVIDENCE=$RUNNER_TEMP/q04-evidence.json" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v4
+        id: delta-cache
+        with:
+          path: ${{ runner.temp }}/delta-jars
+          key: delta-jvm-v2-${{ runner.os }}-${{ hashFiles('scripts/ops/fetch_delta_jars.sh') }}
+      - name: Resolve pinned Delta JVM artifacts
+        run: |
+          jars=$(bash scripts/ops/fetch_delta_jars.sh "$RUNNER_TEMP/delta-jars")
+          echo "LAKEHOUSE_DELTA_JARS=$jars" >> "$GITHUB_ENV"
+      - uses: actions/cache/save@v4
+        if: steps.delta-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/delta-jars
+          key: ${{ steps.delta-cache.outputs.cache-primary-key }}
+      - name: Initialize Airflow and validate DAG definitions
+        run: |
+          "$RUNNER_TEMP/airflow/bin/airflow" version
+          "$RUNNER_TEMP/airflow/bin/airflow" db migrate
+          "$RUNNER_TEMP/airflow/bin/python" -m pip install pytest==8.3.5
+          "$RUNNER_TEMP/airflow/bin/python" -m pytest airflow_tests -v --junitxml="$RUNNER_TEMP/airflow-tests.xml"
+      - name: Real Airflow DAG retry recovery and replay
+        run: |
+          "$RUNNER_TEMP/airflow/bin/python" airflow_tests/q04_live.py
+          test -s "$Q04_EVIDENCE"
+      - name: Export certified 47-table snapshot
+        run: |
+          "$LAKEHOUSE_REAL_SPARK_PYTHON" scripts/ops/w05_export.py "$LAKEHOUSE_W04_RUN_ROOT" "$RUNNER_TEMP/q04-snapshot"
+          sha256sum "$RUNNER_TEMP/q04-snapshot/snapshot-manifest.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: q04-snapshot-47-tables
+          path: |
+            ${{ runner.temp }}/q04-snapshot/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w05-source-certification
+          path: ${{ runner.temp }}/q04-evidence.json
+  parity:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      SPARK_LOCAL_IP: '127.0.0.1'
+      PYSPARK_PYTHON: python
+      PYSPARK_SUBMIT_ARGS: '--driver-memory 3g pyspark-shell'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: ruff check src tests scripts/ops/w05_export.py scripts/ops/w05_parity.py
+      - run: python -m compileall -q src tests notebooks
+      - uses: actions/cache/restore@v4
+        id: delta-cache
+        with:
+          path: ${{ runner.temp }}/delta-jars
+          key: delta-jvm-v2-${{ runner.os }}-${{ hashFiles('scripts/ops/fetch_delta_jars.sh') }}
+      - name: Resolve pinned Delta JVM artifacts
+        run: |
+          jars=$(bash scripts/ops/fetch_delta_jars.sh "$RUNNER_TEMP/delta-jars")
+          echo "LAKEHOUSE_DELTA_JARS=$jars" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          name: q04-snapshot-47-tables
+          path: ${{ runner.temp }}/q04-snapshot
+      - name: Local migration and native Gold comparison
+        run: |
+          python scripts/ops/w05_parity.py "$RUNNER_TEMP/q04-snapshot" "$RUNNER_TEMP/w05-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w05-local-parity
+          path: ${{ runner.temp }}/w05-evidence/
+  gate:
+    if: always()
+    needs: [package, parity]
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          PACKAGE: ${{ needs.package.result }}
+          PARITY: ${{ needs.parity.result }}
+        run: test "$PACKAGE" = success && test "$PARITY" = success
