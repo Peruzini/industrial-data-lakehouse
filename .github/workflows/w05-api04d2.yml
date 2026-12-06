@@ -1,0 +1,45 @@
+name: DATA-W05-API-04D2 SQL-native Delta smoke
+on:
+  push:
+    branches: ['operations/w05-api-01-candidate', 'operations/w05-api-01-live']
+    paths: ['src/industrial_lakehouse/platforms/managed_delta_sql.py', 'src/industrial_lakehouse/platforms/api_sql_smoke.py', 'tests/w05_api/test_sql_adapter.py', 'notebooks/databricks/01_managed_smoke_api04d2.py', '.github/workflows/w05-api04d2.yml']
+permissions:
+  contents: read
+concurrency:
+  group: databricks-api04d2-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 ruff==0.11.13
+      - run: ruff check src/industrial_lakehouse/platforms/managed_delta_sql.py src/industrial_lakehouse/platforms/api_sql_smoke.py tests/w05_api/test_sql_adapter.py
+      - run: PYTHONPATH=src python -m pytest tests/w05_api/test_sql_adapter.py -v
+  live:
+    if: github.ref == 'refs/heads/operations/w05-api-01-live' && github.repository == 'Peruzini/industrial-data-lakehouse'
+    needs: contract
+    environment: databricks-free-api01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create-only SQL adapter and one serverless run
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.api_sql_smoke import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api04d2-sql-evidence
+          path: ${{ runner.temp }}/api04d2-evidence.json
+          retention-days: 7
