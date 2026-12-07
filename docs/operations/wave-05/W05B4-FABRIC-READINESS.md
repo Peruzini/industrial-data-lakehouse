@@ -1,7 +1,7 @@
 # W05B4 — Microsoft Fabric readiness and Databricks closure gate
 
 ## Status
-Databricks API-01 through API-07 live PASS. Managed replay workflow 47722602633 is in progress at preparation time. Do not mark replay PASS, merge, revoke the temporary PAT, or release Fabric live execution until its evidence is checked. Preserve the 73 verified managed Delta tables (72 release tables plus smoke). No new Databricks computation or transfer for this documentation change.
+Databricks API-01 through API-07 live PASS. Managed replay workflow 47722602633 PASS: 72/72 verified, no new tables or altered versions/identities/reports. Databricks technical closure approved; temporary PAT revocation and removal of the GitHub environment token are owner actions. Fabric live execution requires independent eligibility and authorization. Preserve the 73 verified managed Delta tables (72 release tables plus smoke). No new Databricks computation or transfer for this documentation change.
 
 ## Fabric scope
 Synthetic noncommercial DEV. Reuse certified artifact 16004717611 (run 47690618688, source 8c2c596bc6a466572a6a8d3cec3d67ea414f235f). ZIP SHA-256 d404ff289df4fbbc90eeabc9b7bd60e5acb1ef5a16d7da781917909b9b10f6ac, manifest SHA-256 5ef6a9d851843ea72be44bd8935f0d999d2b0979f7abd2c3702afb8fa35a3a33. 103 files, 73 Parquet, 29 evidence and 1 manifest. 47 snapshot tables (1 Bronze/21 Silver/25 Gold), 25 native Gold, 925 mart rows. No dependency on Databricks storage for portability. Artifact expires 2027-03-06; check availability before any transfer.
@@ -30,4 +30,4 @@ Fabric REST API uses Microsoft Entra access token for Fabric API audience; OneLa
 - Lakehouse schemas: https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas
 
 ## Explicit nonclaims
-Fabric not provisioned or authenticated yet; trial availability and permission not verified. No Fabric compute run. Power BI consumption remains future scope. Native Bronze/Silver managed ETL, scheduled operations, and production-scale validation remain unverified. Databricks closeout is gated by replay evidence, not by this plan. Main remains unchanged.
+Fabric not provisioned or authenticated yet; trial availability and permission not verified. No Fabric compute run. Power BI consumption remains future scope. Native Bronze/Silver managed ETL, scheduled operations, and production-scale validation remain unverified. Databricks technical closeout is supported by [durable replay evidence](../../evidence/databricks/w05-managed-replay.json); credential cleanup remains unconfirmed. Main remains unchanged.

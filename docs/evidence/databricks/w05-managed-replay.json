@@ -1,0 +1,82 @@
+{
+  "source": "sanitized successful GitHub Actions job log evidence",
+  "github_run_id": 47722602633,
+  "scope": "synthetic DEV; sequential replay; no distributed lock",
+  "status": "PASS",
+  "tables_verified": 72,
+  "tables_created": 0,
+  "artifacts": [
+    {
+      "id": 16018223232,
+      "name": "w05b3-migration-replay",
+      "digest": "sha256:2b4eac361e3fcddfa37161dbd3b5d295c9d3058aa1630ae634370e78e266cbbb",
+      "expired": false
+    },
+    {
+      "id": 16017834321,
+      "name": "w05b3-gold-replay",
+      "digest": "sha256:5489dc014665001260163761c4d6f159746a5ce903d0b315a549e00e87b1118a",
+      "expired": false
+    }
+  ],
+  "replays": [
+    {
+      "github_job_id": 146313592075,
+      "evidence": {
+        "commit": "9c6fd4d38635425a0e072d3f95a928d6a7732838",
+        "databricks_run_id": 616403857171006,
+        "exact_output_parity": true,
+        "github_run_id": "47722602633",
+        "notebook_gate": "PASS",
+        "original_run_id": 907930146478218,
+        "original_task_id": 792522582231818,
+        "paid_resources_authorized": false,
+        "post_requests": 1,
+        "replay": "migration",
+        "report_bytes_unchanged": true,
+        "report_sha256": {
+          "q04_migrated-migration.json": "95ae7e35106bee5504fcd4857e5aaaab513ec66ba70cf2fff11757793ec63e9f",
+          "q05_native-gold.json": "335219e332117c7abad4c91d7071611467b9289f150182bcf05681014b765327"
+        },
+        "requests": 129,
+        "source_transfer_repeated": false,
+        "stage": "complete",
+        "status": "PASS",
+        "table_ids_unchanged": true,
+        "table_versions_unchanged": true,
+        "tables_created": 0,
+        "tables_verified": 47,
+        "task_run_id": 566869764600955
+      }
+    },
+    {
+      "github_job_id": 146316262895,
+      "evidence": {
+        "commit": "9c6fd4d38635425a0e072d3f95a928d6a7732838",
+        "databricks_run_id": 746497237919990,
+        "exact_output_parity": true,
+        "github_run_id": "47722602633",
+        "notebook_gate": "PASS",
+        "original_run_id": 407934944661238,
+        "original_task_id": 574354017364285,
+        "paid_resources_authorized": false,
+        "post_requests": 1,
+        "replay": "gold",
+        "report_bytes_unchanged": true,
+        "report_sha256": {
+          "q04_migrated-migration.json": "95ae7e35106bee5504fcd4857e5aaaab513ec66ba70cf2fff11757793ec63e9f",
+          "q05_native-gold.json": "335219e332117c7abad4c91d7071611467b9289f150182bcf05681014b765327"
+        },
+        "requests": 81,
+        "source_transfer_repeated": false,
+        "stage": "complete",
+        "status": "PASS",
+        "table_ids_unchanged": true,
+        "table_versions_unchanged": true,
+        "tables_created": 0,
+        "tables_verified": 25,
+        "task_run_id": 543792011178403
+      }
+    }
+  ]
+}

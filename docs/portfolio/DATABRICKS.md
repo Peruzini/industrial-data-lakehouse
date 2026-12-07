@@ -29,6 +29,8 @@ Local DEV pipeline: actual Airflow dag.test orchestration with recovery/replay c
 | Native Gold tables | 25/25 |
 | Independent data mart checks | 6/6 |
 | Data mart rows | 925 |
+| Managed replay tables | 72/72 |
+| New tables or changed versions on replay | 0 |
 | Physical rows in migrated layers | 56,535 |
 
 ## Business results
@@ -45,6 +47,6 @@ Extraction 103,478 t; crushing 72,027 t (distinct process measures, not additive
 
 ## Verification and limitations
 
-[Permanent machine-readable evidence](../evidence/databricks/w05-managed-execution.json) · [API-06 execution](https://github.com/Peruzini/industrial-data-lakehouse/actions/runs/47712796756) · [API-07 execution](https://github.com/Peruzini/industrial-data-lakehouse/actions/runs/47718313573) · [Operational acceptance](../operations/wave-05/W05B3-DATABRICKS.md).
+[Permanent machine-readable evidence](../evidence/databricks/w05-managed-execution.json) · [API-06 execution](https://github.com/Peruzini/industrial-data-lakehouse/actions/runs/47712796756) · [API-07 execution](https://github.com/Peruzini/industrial-data-lakehouse/actions/runs/47718313573) · [Replay evidence](../evidence/databricks/w05-managed-replay.json) · [Operational acceptance](../operations/wave-05/W05B3-DATABRICKS.md).
 
-DEV: one site, 20 assets, 30 days; MVP target three sites/120 assets/365 days, not a measured production-scale benchmark. Fabric and Power BI managed integration not yet certified. Native Bronze/Silver processing in Databricks not certified. Live managed replay pending. No real employer or customer data. Free Edition was declared by the owner; no independent billing verification. Candidate documentation, main unchanged.
+DEV: one site, 20 assets, 30 days; MVP target three sites/120 assets/365 days, not a measured production-scale benchmark. Fabric and Power BI managed integration not yet certified. Native Bronze/Silver processing in Databricks not certified. Sequential live managed replay PASS; all 72 release table IDs, versions, exact results and both publication report hashes unchanged. Concurrent changes were not certified. No real employer or customer data. Free Edition was declared by the owner; no independent billing verification. Candidate documentation, main unchanged.
