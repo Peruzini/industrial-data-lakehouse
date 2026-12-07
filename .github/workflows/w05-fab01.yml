@@ -1,0 +1,41 @@
+name: DATA-W05-FAB-01 Read-only Fabric authentication
+on:
+  push:
+    branches: ['operations/w05-fab-01-candidate', 'operations/w05-fab-01-live']
+    paths: ['src/industrial_lakehouse/platforms/fabric_probe.py', 'tests/w05_api/test_fabric_probe.py', '.github/workflows/w05-fab01.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 ruff==0.11.13
+      - run: ruff check src/industrial_lakehouse/platforms/fabric_probe.py tests/w05_api/test_fabric_probe.py
+      - run: PYTHONPATH=src python -m pytest tests/w05_api/test_fabric_probe.py -v
+  live:
+    if: github.ref == 'refs/heads/operations/w05-fab-01-live' && github.repository == 'Peruzini/industrial-data-lakehouse'
+    needs: contract
+    environment: fabric-trial-fab01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Single read-only authentication request
+        env:
+          FABRIC_ACCESS_TOKEN: ${{ secrets.FABRIC_ACCESS_TOKEN }}
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.fabric_probe import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fab01-auth-evidence
+          path: ${{ runner.temp }}/fab01-evidence.json
+          retention-days: 7
