@@ -1,0 +1,2 @@
+# API-04D2 SQL diagnosis
+CI 47710888281 5/5 contract tests passed. Live 47710946760 failed, Databricks run 283287771382136, adapter and notebook created/verified; 19 requests, 3 POST. Phase markers absent in initial report. Read-only diagnostic checks existing task output for exception types, known source vocabulary, last trace lines tags, and expected smoke table existence. No raw message emitted. No compute restart, no package transfer, no new resources. API-05 remains blocked until real gate passes.

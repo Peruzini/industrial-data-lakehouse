@@ -1,0 +1,404 @@
+{
+  "source": "sanitized successful GitHub Actions job log evidence",
+  "scope": "synthetic noncommercial DEV; no independent billing attestation",
+  "gates": [
+    {
+      "github_run_id": 47697934311,
+      "github_job_id": 146235973592,
+      "evidence": {
+        "commit": "1e0551352485902a3dfe065c804c21dd8dbd84f1",
+        "endpoint": "/api/2.0/preview/scim/v2/Me",
+        "http_status": 200,
+        "identity_verified": true,
+        "method": "GET",
+        "remote_writes": 0,
+        "requests": 1,
+        "run_id": "47697934311",
+        "scope": "workspace_identity_only",
+        "status": "PASS",
+        "utc": "2026-12-06T20:32:04.321245+00:00"
+      }
+    },
+    {
+      "github_run_id": 47698770272,
+      "github_job_id": 146239402759,
+      "evidence": {
+        "catalog_inventory": [
+          {
+            "catalog": "workspace",
+            "identifier_compatible": true,
+            "is_workspace_catalog": false,
+            "schema_listing": {
+              "count": 2,
+              "http_status": 200,
+              "status": "PASS"
+            },
+            "schemas": [
+              {
+                "schema": "default",
+                "volume_listing": {
+                  "count": 0,
+                  "http_status": 200,
+                  "status": "PASS"
+                },
+                "volumes": []
+              },
+              {
+                "schema": "information_schema",
+                "volume_listing": {
+                  "status": "SKIPPED_BUILTIN"
+                }
+              }
+            ],
+            "type": "MANAGED_CATALOG"
+          },
+          {
+            "catalog": "system",
+            "identifier_compatible": true,
+            "is_workspace_catalog": false,
+            "schema_listing": {
+              "status": "SKIPPED_BUILTIN"
+            },
+            "schemas": [],
+            "type": "SYSTEM_CATALOG"
+          },
+          {
+            "catalog": "samples",
+            "identifier_compatible": true,
+            "is_workspace_catalog": false,
+            "schema_listing": {
+              "status": "SKIPPED_BUILTIN"
+            },
+            "schemas": [],
+            "type": "SYSTEM_CATALOG"
+          }
+        ],
+        "checks": {
+          "catalogs": {
+            "count": 3,
+            "http_status": 200,
+            "status": "PASS"
+          },
+          "clusters": {
+            "count": 0,
+            "http_status": 200,
+            "status": "PASS"
+          },
+          "jobs": {
+            "count": 0,
+            "http_status": 200,
+            "status": "PASS"
+          },
+          "warehouses": {
+            "count": 1,
+            "http_status": 200,
+            "status": "PASS"
+          },
+          "workspace_root": {
+            "count": 3,
+            "http_status": 200,
+            "status": "PASS"
+          }
+        },
+        "commit": "1a289d043e0c4c5a69c1be043e5bdf4633b56ce7",
+        "free_edition_attested": false,
+        "permissions_certified": false,
+        "remote_writes": 0,
+        "requests": 7,
+        "run_id": "47698770272",
+        "scope": "visible_metadata_only_root_not_recursive_no_builtin_schema_inventory",
+        "status": "PASS",
+        "utc": "2026-12-06T20:42:33.558961+00:00",
+        "warehouse_inventory": [
+          {
+            "serverless": true,
+            "size": "2X-Small",
+            "state": "STOPPED"
+          }
+        ],
+        "workspace_root_types": {
+          "DASHBOARD": 0,
+          "DIRECTORY": 3,
+          "FILE": 0,
+          "NOTEBOOK": 0,
+          "REPO": 0
+        }
+      }
+    },
+    {
+      "github_run_id": 47699619437,
+      "github_job_id": 146240512061,
+      "evidence": {
+        "commit": "0762186deee3f5af63518ff769486db4a3ce100a",
+        "compute_started": false,
+        "modules_created": 79,
+        "modules_expected": 79,
+        "modules_verified": 79,
+        "notebooks": {
+          "01_managed_smoke": "CREATED_VERIFIED",
+          "02_migrate_release": "CREATED_VERIFIED",
+          "03_native_gold": "CREATED_VERIFIED"
+        },
+        "post_requests": 106,
+        "requests": 277,
+        "run_id": "47699619437",
+        "schema": "CREATED_VERIFIED",
+        "schema_name": "workspace.industrial_dev",
+        "source_commit": "8c2c596bc6a466572a6a8d3cec3d67ea414f235f",
+        "stage": "complete",
+        "status": "PASS",
+        "utc": "2026-12-06T20:47:24.179877+00:00",
+        "volume": "CREATED_VERIFIED",
+        "volume_name": "workspace.industrial_dev.w05_transfer",
+        "workspace_path": "/Shared/terranova-w05-8c2c596"
+      }
+    },
+    {
+      "github_run_id": 47711927903,
+      "github_job_id": 146279490110,
+      "evidence": {
+        "architecture": "ISOLATED_SQL_CTAS",
+        "columns": [
+          [
+            "id",
+            "INT"
+          ],
+          [
+            "amount",
+            "DECIMAL"
+          ],
+          [
+            "operational_date",
+            "DATE"
+          ],
+          [
+            "note",
+            "STRING"
+          ]
+        ],
+        "count": 1,
+        "created": true,
+        "databricks_run_id": 382195181751340,
+        "decimal_metadata": {
+          "auxiliary_matches": false,
+          "auxiliary_precision_scale": [
+            0,
+            0
+          ],
+          "auxiliary_zero_placeholder": true,
+          "type_json_decimal": [
+            12,
+            2
+          ],
+          "type_json_present": true,
+          "type_text_decimal": [
+            12,
+            2
+          ]
+        },
+        "format": "DELTA",
+        "generic_adapter_certified": false,
+        "module_dependencies": 0,
+        "new_compute_runs": 0,
+        "notebook_gate": "PASS",
+        "package_transferred": false,
+        "remote_writes": 0,
+        "requests": 3,
+        "status": "PASS",
+        "table": "workspace.industrial_dev.w05_smoke_bronze_platform_smoke",
+        "table_type": "MANAGED",
+        "task_run_id": 484421368938910,
+        "typed_readback": true,
+        "version": 0
+      }
+    },
+    {
+      "github_run_id": 47712408549,
+      "github_job_id": 146281006289,
+      "evidence": {
+        "archive_sha256": "d404ff289df4fbbc90eeabc9b7bd60e5acb1ef5a16d7da781917909b9b10f6ac",
+        "archive_uncompressed_bytes": 10265351,
+        "artifact_id": 16004717611,
+        "bytes_uploaded": 10265351,
+        "bytes_verified": 10265351,
+        "commit": "6a6a8a8f6505a6bcb8e2c972eaa2f2d64fd61dff",
+        "compute_started": false,
+        "directories_verified": 55,
+        "exact_remote_inventory": true,
+        "files_expected": 103,
+        "files_reused": 0,
+        "files_uploaded": 103,
+        "files_verified": 103,
+        "local_integrity": "PASS",
+        "manifest_sha256": "5ef6a9d851843ea72be44bd8935f0d999d2b0979f7abd2c3702afb8fa35a3a33",
+        "manifest_uploaded_last": true,
+        "overwrite": false,
+        "parquet_files": 73,
+        "put_requests": 158,
+        "requests": 474,
+        "run_id": "47712408549",
+        "source_evidence_files": 29,
+        "stage": "complete",
+        "status": "PASS",
+        "tables": 47,
+        "tables_created": 0,
+        "utc": "2026-12-06T22:51:47.378132+00:00",
+        "volume_path": "/Volumes/workspace/industrial_dev/w05_transfer/q04-snapshot"
+      }
+    },
+    {
+      "github_run_id": 47712796756,
+      "github_job_id": 146282231634,
+      "evidence": {
+        "commit": "b3b8076c337d29a156f9cf89094f9eb477c5acee",
+        "counts_by_layer": {
+          "bronze": 18581,
+          "gold": 19356,
+          "silver": 18598
+        },
+        "created": 47,
+        "databricks_run_id": 907930146478218,
+        "manifest_sha256": "5ef6a9d851843ea72be44bd8935f0d999d2b0979f7abd2c3702afb8fa35a3a33",
+        "migration_report": "q04_migrated-migration.json",
+        "notebook": "CREATED_VERIFIED",
+        "notebook_gate": "PASS",
+        "paid_resources_authorized": false,
+        "post_requests": 2,
+        "requests": 125,
+        "row_equality": "PASS",
+        "run_id": "47712796756",
+        "scope": "snapshot_migration_not_native_etl",
+        "source_preflight_count": 47,
+        "stage": "complete",
+        "status": "PASS",
+        "tables": 47,
+        "tables_reported": 47,
+        "tables_uc_verified": 47,
+        "task_run_id": 792522582231818,
+        "utc": "2026-12-06T23:03:21.711365+00:00",
+        "version_map": {
+          "bronze/raw": 0,
+          "gold/dim_area": 0,
+          "gold/dim_cost_center": 0,
+          "gold/dim_date": 0,
+          "gold/dim_equipment": 0,
+          "gold/dim_equipment_type": 0,
+          "gold/dim_failure_type": 0,
+          "gold/dim_maintenance_type": 0,
+          "gold/dim_process": 0,
+          "gold/dim_shift": 0,
+          "gold/dim_site": 0,
+          "gold/fact_budget_revision": 0,
+          "gold/fact_cost": 0,
+          "gold/fact_downtime": 0,
+          "gold/fact_equipment_shift": 0,
+          "gold/fact_failure": 0,
+          "gold/fact_production": 0,
+          "gold/fact_target_revision": 0,
+          "gold/fact_telemetry": 0,
+          "gold/fact_work_order": 0,
+          "gold/mart_equipment_reliability": 0,
+          "gold/mart_executive_operations": 0,
+          "gold/mart_maintenance_backlog": 0,
+          "gold/mart_operating_costs": 0,
+          "gold/mart_pipeline_health": 0,
+          "gold/mart_production_performance": 0,
+          "silver/area": 0,
+          "silver/component": 0,
+          "silver/cost_center": 0,
+          "silver/cost_transaction": 0,
+          "silver/downtime_event": 0,
+          "silver/equipment": 0,
+          "silver/equipment_history": 0,
+          "silver/equipment_shift": 0,
+          "silver/equipment_type": 0,
+          "silver/failure_event": 0,
+          "silver/failure_type": 0,
+          "silver/maintenance_type": 0,
+          "silver/operating_budget": 0,
+          "silver/process": 0,
+          "silver/production_shift": 0,
+          "silver/production_target": 0,
+          "silver/quarantine": 0,
+          "silver/shift": 0,
+          "silver/site": 0,
+          "silver/telemetry_reading": 0,
+          "silver/work_order": 0
+        }
+      }
+    },
+    {
+      "github_run_id": 47718313573,
+      "github_job_id": 146299828811,
+      "evidence": {
+        "bundle_sha256": "6009852b9eb4502f7e0165dd053119dade830a562518a78b71c811ecf74f44eb",
+        "bundled_modules": 17,
+        "business_metrics": {
+          "actual_cost": "36000.00",
+          "budget_cost": "35000.00",
+          "budget_variance": "1000.00",
+          "incomplete_equipment_days": 5,
+          "missing_shifts": 15,
+          "production_by_process": {
+            "CRUSHING": "72027.000",
+            "EXTRACTION": "103478.000"
+          }
+        },
+        "commit": "3c7d9566ff4e806a06063abdd521e56b477875f1",
+        "databricks_run_id": 407934944661238,
+        "manifest_sha256": "5ef6a9d851843ea72be44bd8935f0d999d2b0979f7abd2c3702afb8fa35a3a33",
+        "mart_rows": 925,
+        "native_bronze_silver_certified": false,
+        "native_version_map": {
+          "dim_area": 0,
+          "dim_cost_center": 0,
+          "dim_date": 0,
+          "dim_equipment": 0,
+          "dim_equipment_type": 0,
+          "dim_failure_type": 0,
+          "dim_maintenance_type": 0,
+          "dim_process": 0,
+          "dim_shift": 0,
+          "dim_site": 0,
+          "fact_budget_revision": 0,
+          "fact_cost": 0,
+          "fact_downtime": 0,
+          "fact_equipment_shift": 0,
+          "fact_failure": 0,
+          "fact_production": 0,
+          "fact_target_revision": 0,
+          "fact_telemetry": 0,
+          "fact_work_order": 0,
+          "mart_equipment_reliability": 0,
+          "mart_executive_operations": 0,
+          "mart_maintenance_backlog": 0,
+          "mart_operating_costs": 0,
+          "mart_pipeline_health": 0,
+          "mart_production_performance": 0
+        },
+        "notebook": "CREATED_VERIFIED",
+        "oracle_marts": [
+          "mart_equipment_reliability",
+          "mart_executive_operations",
+          "mart_maintenance_backlog",
+          "mart_operating_costs",
+          "mart_pipeline_health",
+          "mart_production_performance"
+        ],
+        "paid_resources_authorized": false,
+        "parity": "PASS",
+        "post_requests": 2,
+        "requests": 87,
+        "run_id": "47718313573",
+        "scope": "native_gold_from_migrated_silver",
+        "source_commit": "8c2c596bc6a466572a6a8d3cec3d67ea414f235f",
+        "stage": "complete",
+        "status": "PASS",
+        "tables": 25,
+        "tables_uc_verified": 25,
+        "task_run_id": 574354017364285,
+        "utc": "2026-12-06T23:55:55.915482+00:00"
+      }
+    }
+  ]
+}

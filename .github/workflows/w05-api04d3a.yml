@@ -1,0 +1,42 @@
+name: DATA-W05-API-04D3A Reconcile existing SQL evidence
+on:
+  push:
+    branches: ['operations/w05-api-01-live']
+    paths: ['src/industrial_lakehouse/platforms/api_sql_reconcile.py', 'tests/w05_api/test_sql_reconcile.py', '.github/workflows/w05-api04d3a.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 ruff==0.11.13
+      - run: ruff check src/industrial_lakehouse/platforms/api_sql_reconcile.py tests/w05_api/test_sql_reconcile.py
+      - run: PYTHONPATH=src python -m pytest tests/w05_api/test_sql_reconcile.py -v
+  reconcile:
+    if: github.repository == 'Peruzini/industrial-data-lakehouse'
+    needs: contract
+    environment: databricks-free-api01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reconcile existing notebook output and managed Delta metadata using GET only
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.api_sql_reconcile import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api04d3a-evidence
+          path: ${{ runner.temp }}/api04d3a-evidence.json
+          retention-days: 7

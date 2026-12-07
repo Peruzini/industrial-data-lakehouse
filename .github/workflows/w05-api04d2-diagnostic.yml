@@ -1,0 +1,28 @@
+name: DATA-W05-API-04D2 Spark Connect read-only diagnosis
+on:
+  push:
+    branches: ['operations/w05-api-01-live']
+    paths: ['src/industrial_lakehouse/platforms/api_connect_diagnostic.py', '.github/workflows/w05-api04d2-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    if: github.repository == 'Peruzini/industrial-data-lakehouse'
+    environment: databricks-free-api01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read existing execution and inspect known Spark errors
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.api_connect_diagnostic import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api04d2-diagnosis
+          path: ${{ runner.temp }}/api04d2-diagnosis.json
+          retention-days: 7

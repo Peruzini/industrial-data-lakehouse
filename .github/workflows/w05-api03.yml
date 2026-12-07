@@ -1,0 +1,47 @@
+name: DATA-W05-API-03 Databricks create-only provisioning
+on:
+  push:
+    branches: ['operations/w05-api-01-candidate', 'operations/w05-api-01-live']
+    paths: ['src/industrial_lakehouse/platforms/api_provision.py', 'tests/w05_api/test_api_provision.py', '.github/workflows/w05-api03.yml']
+permissions:
+  contents: read
+concurrency:
+  group: databricks-api03-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 ruff==0.11.13
+      - run: ruff check src/industrial_lakehouse/platforms/api_provision.py tests/w05_api/test_api_provision.py
+      - run: PYTHONPATH=src python -m pytest tests/w05_api/test_api_provision.py -v
+  live:
+    if: github.ref == 'refs/heads/operations/w05-api-01-live' && github.repository == 'Peruzini/industrial-data-lakehouse'
+    needs: contract
+    environment: databricks-free-api01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Create-only schema volume and pinned source deployment
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.api_provision import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: databricks-api03-evidence
+          path: ${{ runner.temp }}/api03-evidence.json
+          retention-days: 7
+          if-no-files-found: error

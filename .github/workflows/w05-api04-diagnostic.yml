@@ -1,0 +1,28 @@
+name: DATA-W05-API-04D Read-only run diagnosis
+on:
+  push:
+    branches: ['operations/w05-api-01-live']
+    paths: ['src/industrial_lakehouse/platforms/api_smoke_diagnostic.py', '.github/workflows/w05-api04-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    if: github.repository == 'Peruzini/industrial-data-lakehouse'
+    environment: databricks-free-api01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read existing run status and sanitized diagnostic tags
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.api_smoke_diagnostic import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api04-diagnostic
+          path: ${{ runner.temp }}/api04-diagnostic.json
+          retention-days: 7
