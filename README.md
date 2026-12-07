@@ -4,11 +4,11 @@
 
 A reproducible portfolio project for industrial data engineering: heterogeneous sources, PySpark, Delta Lake, Medallion architecture, data quality, historical dimensions, orchestration and analytical consumption.
 
-**Status:** DATA-02A foundation candidate. The smoke test validates a minimal local Delta table, not the complete industrial pipeline. Databricks, Microsoft Fabric, Airflow and Power BI integrations are planned, not deployed.
+**Status (W05B3 candidate):** local DEV Medallion pipeline and Airflow recovery validated; Databricks Free Edition managed DEV snapshot migration (47 tables) and native Gold reconstruction (25 tables, six data marts) verified. Managed replay pending; native Bronze/Silver, Fabric and Power BI managed integration not yet certified. [Technical case study](docs/portfolio/DATABRICKS.md) · [Real execution evidence](docs/evidence/databricks/w05-managed-execution.json).
 
 ## Business scenario
 
-Three fictional iron ore mining complexes, 120 assets, production by shift, maintenance, telemetry and operating costs. All records will be deterministic synthetic data; no employer or customer data is used. The MVP targets 4,204,800 potential telemetry readings over 365 days.
+Fictional TerraNova Mining & Metals: deterministic synthetic production, maintenance, telemetry and costs. Verified DEV covers one site, 20 assets and 30 days. The MVP target covers three sites, 120 assets and 4,204,800 potential telemetry readings over 365 days. No employer or customer data is used.
 
 ## Architecture
 
@@ -57,6 +57,6 @@ The Spark container runs the smoke suite and downloads Delta JVM dependencies on
 
 ## Português
 
-Projeto independente de Engenharia de Dados para portfólio profissional. Integração planejada de fontes industriais sintéticas, processamento incremental com Spark e Delta, qualidade, histórico e consumo analítico. O candidato inicial implementa somente a fundação técnica; não comprova execução em plataformas gerenciadas. [Especificação empresarial](docs/business/MVP.md).
+Projeto independente de Engenharia de Dados para portfólio profissional. Integração planejada de fontes industriais sintéticas, processamento incremental com Spark e Delta, qualidade, histórico e consumo analítico. O candidato W05 comprova a migração de 47 tabelas e a reconstrução nativa de 25 tabelas Gold no Databricks Serverless; a reexecução gerenciada ainda está em homologação. [Especificação empresarial](docs/business/MVP.md).
 
 MIT — see [LICENSE](LICENSE).

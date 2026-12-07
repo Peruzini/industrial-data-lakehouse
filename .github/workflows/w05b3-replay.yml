@@ -1,0 +1,76 @@
+name: PORTFOLIO-DATA-W05B3 Managed replay
+on:
+  push:
+    branches: ['operations/w05-api-01-candidate', 'operations/w05-api-01-live']
+    paths: ['src/industrial_lakehouse/platforms/api_replay.py', 'tests/w05_api/test_api_replay.py', '.github/workflows/w05b3-replay.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: w05b3-managed-replay-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 ruff==0.11.13
+      - run: ruff check src/industrial_lakehouse/platforms/api_replay.py tests/w05_api/test_api_replay.py
+      - run: PYTHONPATH=src python -m pytest tests/w05_api/test_api_replay.py -v
+  migration-replay:
+    if: github.ref == 'refs/heads/operations/w05-api-01-live' && github.repository == 'Peruzini/industrial-data-lakehouse'
+    needs: contract
+    environment: databricks-free-api01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require original migration and native Gold successes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Peruzini/industrial-data-lakehouse/actions/runs/47712796756 --jq '.conclusion' | grep -x success
+          gh api repos/Peruzini/industrial-data-lakehouse/actions/runs/47718313573 --jq '.conclusion' | grep -x success
+      - name: Replay existing migration notebook once
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          REPLAY_STAGE: migration
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.api_replay import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w05b3-migration-replay
+          path: ${{ runner.temp }}/w05b3-migration.json
+          retention-days: 7
+  gold-replay:
+    needs: migration-replay
+    environment: databricks-free-api01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Replay existing native Gold notebook once
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          REPLAY_STAGE: gold
+        run: python -I -c "import sys; sys.path.insert(0, 'src'); from industrial_lakehouse.platforms.api_replay import main; sys.exit(main())"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w05b3-gold-replay
+          path: ${{ runner.temp }}/w05b3-gold.json
+          retention-days: 7
